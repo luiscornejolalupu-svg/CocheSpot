@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1d4fa8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>¿Dónde aparqué?</title>
+<title>MiParking</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4fa8'/%3E%3Ctext x='32' y='46' font-family='Arial' font-weight='900' font-size='42' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@ header p{margin:0;font-size:13px;opacity:.85}
 </style>
 <header>
   <div class="sign" aria-hidden="true">P</div>
-  <div><h1>¿Dónde aparqué?</h1><p>Guarda el sitio y vuelve sin pensar</p></div>
+  <div><h1>MiParking</h1><p>Un toque al aparcar. Mañana te lo recuerdo.</p></div>
 </header>
 
 <style>
@@ -67,22 +67,27 @@ ul.hist a{color:var(--blue);font-weight:700;white-space:nowrap}
 .car-pin{width:38px;height:38px;border-radius:50% 50% 50% 0;background:var(--blue);transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px rgb(0 0 0/.35);display:grid;place-items:center}
 .car-pin span{transform:rotate(45deg);color:#fff;font:900 18px Archivo,sans-serif}
 .me-dot{width:16px;height:16px;border-radius:50%;background:#2a9df4;border:3px solid #fff;box-shadow:0 0 0 6px rgb(42 157 244/.25)}
+.addr{font-size:24px;font-weight:900;line-height:1.2}.addr small{display:block;font-size:15px;font-weight:500;color:var(--soft);margin-top:4px}
+.more summary{cursor:pointer;font-weight:700;color:var(--soft);padding:6px 0}.moreIn{display:grid;gap:12px;padding-top:8px}
+.dist{font-size:20px!important}
 small.note{color:var(--soft);font-size:13px}
 </style>
 <main>
-  <div id="map"><div class="empty">Pulsa el botón al aparcar y aquí verás tu coche en el mapa.</div></div>
+  <div id="map"><div class="empty">Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.</div></div>
 
-  <button class="big" id="park">Aparqué aquí</button>
+  <button class="big" id="park">MiParking</button>
   <div class="status" id="status" role="status"></div>
 
   <section class="card" id="spot" hidden>
-    <h2>Tu coche</h2>
+    <h2>Tu coche está en</h2>
+    <div class="addr" id="addr">—</div>
     <div class="dist" id="dist">—</div>
     <div class="meta" id="meta"></div>
     <div class="row">
       <a class="btn go" id="nav" href="#" target="_blank" rel="noopener">Cómo llegar andando</a>
       <button class="btn" id="locate">Dónde estoy yo</button>
     </div>
+    <details class="more"><summary>Más opciones (nota, foto, zona azul)</summary><div class="moreIn">
     <label>Nota (calle, número, planta, color de zona…)
       <input type="text" id="note" placeholder="Ej.: Calle Feria 32, zona azul, frente a la farmacia">
     </label>
@@ -100,6 +105,7 @@ small.note{color:var(--soft);font-size:13px}
       </div>
       <strong id="left"></strong>
     </div>
+    </div></details>
     <button class="btn" id="clear">Ya recogí el coche</button>
   </section>
 
@@ -116,6 +122,19 @@ small.note{color:var(--soft);font-size:13px}
 {
 const $ = id => document.getElementById(id);
 const KEY = 'aparque-v1';
+const geocode = async c => {
+  try {
+    const u = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=es&lat=' + c.lat + '&lon=' + c.lon;
+    const j = await (await fetch(u)).json(); const a = j.address || {};
+    const street = a.road || a.pedestrian || a.footway || a.square || a.neighbourhood || '';
+    if (!street) return null;
+    return { street: street + (a.house_number ? ', ' + a.house_number : ''), area: [a.suburb || a.quarter || a.neighbourhood, a.city || a.town || a.village].filter(Boolean).join(', ') };
+  } catch (e) { return null; }
+};
+const fillAddr = async () => {
+  const c = data.cur; if (!c || c.addr) return;
+  const a = await geocode(c); if (a && data.cur === c) { c.addr = a; save(); render(); }
+};
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { cur: null, hist: [] }; } catch (e) { return { cur: null, hist: [] }; } };
 let data = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { say('No se pudo guardar (memoria llena). Prueba sin foto.'); } };
@@ -154,7 +173,7 @@ const distance = (a, b) => {
 const render = () => {
   const c = data.cur;
   $('spot').hidden = !c;
-  $('park').textContent = c ? 'Aparqué en otro sitio' : 'Aparqué aquí';
+  $('park').textContent = c ? 'MiParking (nuevo sitio)' : 'MiParking';
   if (c) {
     if (ensureMap(c.lat, c.lon)) {
       if (!carMarker) carMarker = L.marker([c.lat, c.lon], { icon: carIcon() }).addTo(map);
@@ -162,9 +181,9 @@ const render = () => {
       if (!me) map.setView([c.lat, c.lon], 17);
     }
     $('nav').href = navUrl(c.lat, c.lon);
+    $('addr').innerHTML = c.addr ? esc(c.addr.street) + (c.addr.area ? '<small>' + esc(c.addr.area) + '</small>' : '') : '<small>Buscando el nombre de la calle…</small>';
     $('meta').innerHTML = '<span>Aparcado: ' + esc(fmtTime(c.t)) + '</span><span>Precisión: ±' + Math.round(c.acc) + ' m</span>';
-    $('dist').textContent = me ? fmtDist(distance(me, c)) + ' de ti' : 'Pulsa "Dónde estoy yo" para ver la distancia';
-    $('dist').style.fontSize = me ? '' : '17px';
+    $('dist').textContent = me ? fmtDist(distance(me, c)) + ' de ti' : '';
     $('note').value = c.note || '';
     $('photoBox').innerHTML = c.photo ? '<img alt="Foto del sitio donde aparcaste" src="' + c.photo + '">' : '';
   } else {
@@ -172,7 +191,7 @@ const render = () => {
   }
   const h = data.hist.slice(0, 5);
   $('histBox').hidden = !h.length;
-  $('hist').innerHTML = h.map(x => '<li><span>' + esc(fmtTime(x.t)) + (x.note ? ' · ' + esc(x.note) : '') + '</span><a href="' + navUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ver</a></li>').join('');
+  $('hist').innerHTML = h.map(x => '<li><span>' + esc(fmtTime(x.t)) + (x.addr ? ' · ' + esc(x.addr.street) : '') + (x.note ? ' · ' + esc(x.note) : '') + '</span><a href="' + navUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ver</a></li>').join('');
   tick();
 };
 
@@ -180,11 +199,11 @@ $('park').addEventListener('click', async () => {
   $('park').disabled = true; say('Buscando tu posición…');
   try {
     const p = await getPos();
-    if (data.cur) data.hist.unshift({ lat: data.cur.lat, lon: data.cur.lon, t: data.cur.t, note: data.cur.note || '' });
+    if (data.cur) data.hist.unshift({ lat: data.cur.lat, lon: data.cur.lon, t: data.cur.t, note: data.cur.note || '', addr: data.cur.addr || null });
     data.hist = data.hist.slice(0, 10);
     data.cur = { lat: p.latitude, lon: p.longitude, acc: p.accuracy, t: Date.now(), note: '', photo: '', until: 0 };
     me = { lat: p.latitude, lon: p.longitude };
-    save(); render();
+    save(); render(); fillAddr();
     say(p.accuracy > 50 ? 'Guardado, pero con poca precisión (±' + Math.round(p.accuracy) + ' m). Añade una nota o una foto.' : 'Guardado. ¡Ya puedes olvidarte!');
   } catch (e) { say(errText(e)); }
   $('park').disabled = false;
@@ -248,12 +267,12 @@ const ticker = setInterval(tick, 1000);
 
 $('clear').addEventListener('click', () => {
   if (!data.cur) return;
-  data.hist.unshift({ lat: data.cur.lat, lon: data.cur.lon, t: data.cur.t, note: data.cur.note || '' });
+  data.hist.unshift({ lat: data.cur.lat, lon: data.cur.lon, t: data.cur.t, note: data.cur.note || '', addr: data.cur.addr || null });
   data.hist = data.hist.slice(0, 10);
-  data.cur = null; save(); render(); say('Hecho. La próxima vez, pulsa "Aparqué aquí".');
+  data.cur = null; save(); render(); say('Hecho. La próxima vez, pulsa MiParking.');
 });
 
-render();
+render(); fillAddr();
 }
 </script>
 </body>
