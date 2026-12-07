@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4fa8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>¿Dónde aparqué?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4fa8'/%3E%3Ctext x='32' y='46' font-family='Arial' font-weight='900' font-size='42' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: directo, tranquilo, de un vistazo con el móvil en la mano
+   IDEA: una señal de aparcamiento azul con su "P"
+   PICTURE: el mapa con el coche marcado ocupa la pantalla
+   COLOUR and TYPE: azul señal, blanco y amarillo zona; Archivo
+   LAYOUT: cabecera-señal, mapa, botón grande, ficha del aparcamiento */
+:root{color-scheme:light dark;--blue:#1d4fa8;--bg:light-dark(#f4f6fa,#0d1424);--card:light-dark(#fff,#16213a);--ink:light-dark(#101828,#eef2fb);--soft:light-dark(#5b6476,#9aa6c0);--line:light-dark(#dde2ec,#26324d);--yel:#ffcb05}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:12px}
+.sign{width:44px;height:44px;border-radius:9px;border:3px solid #fff;display:grid;place-items:center;font-weight:900;font-size:28px;line-height:1}
+header h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.01em}
+header p{margin:0;font-size:13px;opacity:.85}
+</style>
+<header>
+  <div class="sign" aria-hidden="true">P</div>
+  <div><h1>¿Dónde aparqué?</h1><p>Guarda el sitio y vuelve sin pensar</p></div>
+</header>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:14px 14px 28px;display:grid;gap:14px}
+#map{height:46vh;min-height:280px;border-radius:16px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--soft);padding:20px}
+.big{width:100%;min-height:64px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgb(29 79 168/.3)}
+.big:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.big:disabled{opacity:.6}
+.status{min-height:22px;font-size:14px;color:var(--soft);text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+.card h2{margin:0;font-size:18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--soft)}
+.dist{font-size:32px;font-weight:900;line-height:1.05}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{flex:1 1 140px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:700;cursor:pointer;text-decoration:none;display:grid;place-items:center;padding:0 12px;text-align:center}
+.btn.go{background:var(--yel);color:#101828;border-color:var(--yel)}
+label{font-size:14px;font-weight:700;display:grid;gap:6px}
+input[type=text],textarea{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.photo img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block}
+.timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.timer strong{font-size:22px;font-variant-numeric:tabular-nums}
+.late{color:#d23b2a}
+ul.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.hist li{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:8px}
+ul.hist a{color:var(--blue);font-weight:700;white-space:nowrap}
+:root[data-theme=dark] ul.hist a{color:#8fb3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) ul.hist a{color:#8fb3ff}}
+.car-pin{width:38px;height:38px;border-radius:50% 50% 50% 0;background:var(--blue);transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 8px rgb(0 0 0/.35);display:grid;place-items:center}
+.car-pin span{transform:rotate(45deg);color:#fff;font:900 18px Archivo,sans-serif}
+.me-dot{width:16px;height:16px;border-radius:50%;background:#2a9df4;border:3px solid #fff;box-shadow:0 0 0 6px rgb(42 157 244/.25)}
+small.note{color:var(--soft);font-size:13px}
+</style>
+<main>
+  <div id="map"><div class="empty">Pulsa el botón al aparcar y aquí verás tu coche en el mapa.</div></div>
+
+  <button class="big" id="park">Aparqué aquí</button>
+  <div class="status" id="status" role="status"></div>
+
+  <section class="card" id="spot" hidden>
+    <h2>Tu coche</h2>
+    <div class="dist" id="dist">—</div>
+    <div class="meta" id="meta"></div>
+    <div class="row">
+      <a class="btn go" id="nav" href="#" target="_blank" rel="noopener">Cómo llegar andando</a>
+      <button class="btn" id="locate">Dónde estoy yo</button>
+    </div>
+    <label>Nota (calle, número, planta, color de zona…)
+      <input type="text" id="note" placeholder="Ej.: Calle Feria 32, zona azul, frente a la farmacia">
+    </label>
+    <div class="photo" id="photoBox"></div>
+    <div class="row">
+      <label class="btn" for="photo">Hacer foto del sitio</label>
+      <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+    </div>
+    <div class="timer">
+      <span>Zona azul o ticket:</span>
+      <div class="row" style="flex:1 1 220px">
+        <button class="btn" data-min="60">1 h</button>
+        <button class="btn" data-min="120">2 h</button>
+        <button class="btn" data-min="0">Sin límite</button>
+      </div>
+      <strong id="left"></strong>
+    </div>
+    <button class="btn" id="clear">Ya recogí el coche</button>
+  </section>
+
+  <section class="card" id="histBox" hidden>
+    <h2>Últimos sitios</h2>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <small class="note">Los datos se guardan solo en este móvil. Para que funcione, permite el acceso a la ubicación cuando lo pida.</small>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'aparque-v1';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { cur: null, hist: [] }; } catch (e) { return { cur: null, hist: [] }; } };
+let data = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { say('No se pudo guardar (memoria llena). Prueba sin foto.'); } };
+const say = t => { $('status').textContent = t; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtTime = ts => new Date(ts).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fmtDist = m => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+const navUrl = (lat, lon) => 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lon + '&travelmode=walking';
+
+let map = null, carMarker = null, meMarker = null, me = null, watchId = null;
+const ensureMap = (lat, lon) => {
+  if (typeof L === 'undefined') { $('map').innerHTML = '<div class="empty">No se pudo cargar el mapa. Usa "Cómo llegar andando".</div>'; return false; }
+  if (!map) {
+    $('map').innerHTML = '';
+    map = L.map('map', { zoomControl: true, attributionControl: true }).setView([lat, lon], 17);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  }
+  return true;
+};
+const carIcon = () => L.divIcon({ className: '', html: '<div class="car-pin"><span>P</span></div>', iconSize: [38, 38], iconAnchor: [19, 38] });
+const meIcon = () => L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+
+const getPos = () => new Promise((res, rej) => {
+  if (!navigator.geolocation) return rej(new Error('Este navegador no da la ubicación.'));
+  navigator.geolocation.getCurrentPosition(p => res(p.coords), e => rej(e), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+});
+const errText = e => e && e.code === 1 ? 'Has bloqueado la ubicación. Actívala en los permisos del navegador para esta página.' : e && e.code === 3 ? 'El GPS tarda en responder. Sal a cielo abierto y vuelve a intentarlo.' : 'No se pudo obtener la ubicación.';
+
+const distance = (a, b) => {
+  const R = 6371000, t = x => x * Math.PI / 180;
+  const dLat = t(b.lat - a.lat), dLon = t(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+
+const render = () => {
+  const c = data.cur;
+  $('spot').hidden = !c;
+  $('park').textContent = c ? 'Aparqué en otro sitio' : 'Aparqué aquí';
+  if (c) {
+    if (ensureMap(c.lat, c.lon)) {
+      if (!carMarker) carMarker = L.marker([c.lat, c.lon], { icon: carIcon() }).addTo(map);
+      else carMarker.setLatLng([c.lat, c.lon]);
+      if (!me) map.setView([c.lat, c.lon], 17);
+    }
+    $('nav').href = navUrl(c.lat, c.lon);
+    $('meta').innerHTML = '<span>Aparcado: ' + esc(fmtTime(c.t)) + '</span><span>Precisión: ±' + Math.round(c.acc) + ' m</span>';
+    $('dist').textContent = me ? fmtDist(distance(me, c)) + ' de ti' : 'Pulsa "Dónde estoy yo" para ver la distancia';
+    $('dist').style.fontSize = me ? '' : '17px';
+    $('note').value = c.note || '';
+    $('photoBox').innerHTML = c.photo ? '<img alt="Foto del sitio donde aparcaste" src="' + c.photo + '">' : '';
+  } else {
+    if (carMarker && map) { map.removeLayer(carMarker); carMarker = null; }
+  }
+  const h = data.hist.slice(0, 5);
+  $('histBox').hidden = !h.length;
+  $('hist').innerHTML = h.map(x => '<li><span>' + esc(fmtTime(x.t)) + (x.note ? ' · ' + esc(x.note) : '') + '</span><a href="' + navUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ver</a></li>').join('');
+  tick();
+};
+
+$('park').addEventListener('click', async () => {
+  $('park').disabled = true; say('Buscando tu posición…');
+  try {
+    const p = await getPos();
+    if (data.cur) data.hist.unshift({ lat: data.cur.lat, lon: data.cur.lon, t: data.cur.t, note: data.cur.note || '' });
+    data.hist = data.hist.slice(0, 10);
+    data.cur = { lat: p.latitude, lon: p.longitude, acc: p.accuracy, t: Date.now(), note: '', photo: '', until: 0 };
+    me = { lat: p.latitude, lon: p.longitude };
+    save(); render();
+    say(p.accuracy > 50 ? 'Guardado, pero con poca precisión (±' + Math.round(p.accuracy) + ' m). Añade una nota o una foto.' : 'Guardado. ¡Ya puedes olvidarte!');
+  } catch (e) { say(errText(e)); }
+  $('park').disabled = false;
+});
+
+$('locate').addEventListener('click', () => {
+  if (!navigator.geolocation) return say('Este navegador no da la ubicación.');
+  say('Siguiendo tu posición…');
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = navigator.geolocation.watchPosition(p => {
+    me = { lat: p.coords.latitude, lon: p.coords.longitude };
+    if (map) {
+      if (!meMarker) meMarker = L.marker([me.lat, me.lon], { icon: meIcon() }).addTo(map);
+      else meMarker.setLatLng([me.lat, me.lon]);
+      if (data.cur) map.fitBounds(L.latLngBounds([[me.lat, me.lon], [data.cur.lat, data.cur.lon]]), { padding: [50, 50], maxZoom: 18 });
+    }
+    say(''); render();
+  }, e => say(errText(e)), { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+});
+
+let noteTimer = null;
+$('note').addEventListener('input', () => {
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { if (data.cur) { data.cur.note = $('note').value.trim(); save(); } }, 400);
+});
+
+$('photo').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f || !data.cur) return;
+  const img = new Image();
+  img.onload = () => {
+    const max = 900, k = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    data.cur.photo = cv.toDataURL('image/jpeg', 0.7);
+    URL.revokeObjectURL(img.src);
+    save(); render(); say('Foto guardada.');
+  };
+  img.src = URL.createObjectURL(f);
+  e.target.value = '';
+});
+
+document.querySelectorAll('[data-min]').forEach(b => b.addEventListener('click', () => {
+  if (!data.cur) return;
+  const m = +b.dataset.min;
+  data.cur.until = m ? Date.now() + m * 60000 : 0;
+  save(); tick();
+}));
+
+function tick() {
+  const c = data.cur, el = $('left');
+  if (!c || !c.until) { el.textContent = ''; el.className = ''; return; }
+  const ms = c.until - Date.now();
+  const a = Math.abs(ms), h = Math.floor(a / 3600000), m = Math.floor(a % 3600000 / 60000), s = Math.floor(a % 60000 / 1000);
+  const txt = (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(s).padStart(2, '0');
+  el.textContent = ms >= 0 ? 'Quedan ' + txt : '¡Caducado hace ' + txt + '!';
+  el.className = ms < 600000 ? 'late' : '';
+}
+const ticker = setInterval(tick, 1000);
+
+$('clear').addEventListener('click', () => {
+  if (!data.cur) return;
+  data.hist.unshift({ lat: data.cur.lat, lon: data.cur.lon, t: data.cur.t, note: data.cur.note || '' });
+  data.hist = data.hist.slice(0, 10);
+  data.cur = null; save(); render(); say('Hecho. La próxima vez, pulsa "Aparqué aquí".');
+});
+
+render();
+}
+</script>
+</body>
+</html>
