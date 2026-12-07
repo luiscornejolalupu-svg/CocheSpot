@@ -149,6 +149,28 @@ ul.hist li{display:flex;justify-content:space-between;align-items:center;gap:12p
 ul.hist li:first-child{border-top:0;padding-top:0}
 ul.hist a{color:var(--teal-ink);font-weight:700;white-space:nowrap;text-decoration:none;padding:6px 12px;border-radius:999px;background:rgb(0 179 179/.12)}
 ul.hist a:active{transform:scale(.96)}
+.pk-btn{width:100%;min-height:58px;border-radius:var(--r-md);border:1px solid rgb(0 179 179/.45);background:var(--deep);color:var(--white);font-weight:700;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s ease,background .2s ease}
+.pk-btn::before{content:"P";width:26px;height:26px;border-radius:7px;background:var(--teal);color:var(--navy);font-weight:800;font-size:16px;display:grid;place-items:center}
+.pk-btn:active{transform:scale(.98)}.pk-btn:disabled{opacity:.6;cursor:progress}
+.pk-pin{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:800 15px Inter,system-ui,sans-serif;color:#fff;background:#2E6BD6;border:2px solid #fff;box-shadow:0 3px 8px rgb(0 0 0/.35)}
+.pk-pin.free{background:#14A15A}.pk-pin.under{background:#6A4BD0}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--deep);color:var(--white);box-shadow:0 8px 24px rgb(0 0 0/.45)}
+.leaflet-popup-content{margin:14px 16px;font:17px/1.4 Inter,system-ui,sans-serif}
+.leaflet-popup-content b{font-size:18px}
+.leaflet-popup-content a.go{display:inline-block;margin-top:8px;background:var(--teal);color:var(--navy)!important;font-weight:700;text-decoration:none;padding:8px 14px;border-radius:10px}
+.leaflet-container a.leaflet-popup-close-button{color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:15px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgb(15 30 61/.7);border:1px solid var(--line);color:var(--light)}
+.tag.free{color:#5BE39A;border-color:rgb(91 227 154/.4)}.tag.pay{color:#8DB4FF;border-color:rgb(141 180 255/.4)}
+ul.pk{list-style:none;margin:0;padding:0;display:grid}
+ul.pk li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+ul.pk li:first-child{border-top:0;padding-top:0}
+ul.pk .nm{font-weight:700;font-size:18px;color:var(--white)}
+ul.pk .ds{font-size:16px;color:var(--teal-ink);font-weight:700}
+ul.pk a{color:var(--navy);background:var(--teal);font-weight:700;white-space:nowrap;text-decoration:none;padding:9px 14px;border-radius:12px;font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:15px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block;background:#2E6BD6}
+.legend i.free{background:#14A15A}.legend i.under{background:#6A4BD0}
 small.note{color:var(--soft);font-size:17px;text-align:center;padding:4px 12px;opacity:.85}
 </style>
 <main>
@@ -186,6 +208,15 @@ small.note{color:var(--soft);font-size:17px;text-align:center;padding:4px 12px;o
     </div>
     </div></details>
     <button class="btn" id="clear">Ya recogí el coche</button>
+  </section>
+
+  <button class="pk-btn" id="pkFind">Parkings cerca de aquí</button>
+
+  <section class="card" id="pkBox" hidden>
+    <h2>Dónde aparcar</h2>
+    <div class="legend"><span><i></i>De pago</span><span><i class="free"></i>Gratis</span><span><i class="under"></i>Subterráneo o edificio</span></div>
+    <ul class="pk" id="pkList"></ul>
+    <button class="btn" id="pkHide">Ocultar parkings</button>
   </section>
 
   <section class="card" id="histBox" hidden>
@@ -352,6 +383,72 @@ $('clear').addEventListener('click', () => {
 });
 
 render(); fillAddr();
+window.MP = { ensureMap: ensureMap, map: () => map, getPos: getPos, errText: errText, distance: distance, fmtDist: fmtDist, esc: esc, say: say };
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+let layer = null;
+const kind = t => {
+  const under = /underground|multi-storey|rooftop/.test(t.parking || '');
+  const free = t.fee === 'no';
+  return { under, free, pay: t.fee === 'yes' || (!free && /underground|multi-storey/.test(t.parking || '')) };
+};
+const label = t => t.name || t.operator || (/underground/.test(t.parking || '') ? 'Parking subterráneo' : /multi-storey/.test(t.parking || '') ? 'Parking en edificio' : 'Aparcamiento');
+const driveUrl = (lat, lon) => 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lon + '&travelmode=driving';
+const tagsHtml = (t, k) => {
+  const out = [];
+  if (k.free) out.push('<span class="tag free">Gratis</span>'); else if (k.pay) out.push('<span class="tag pay">De pago</span>');
+  if (/underground/.test(t.parking || '')) out.push('<span class="tag">Subterráneo</span>');
+  else if (/multi-storey/.test(t.parking || '')) out.push('<span class="tag">Edificio</span>');
+  if (t.capacity) out.push('<span class="tag">' + MP.esc(t.capacity) + ' plazas</span>');
+  if (t.opening_hours) out.push('<span class="tag">' + MP.esc(t.opening_hours === '24/7' ? 'Abierto 24 h' : t.opening_hours) + '</span>');
+  return out.length ? '<div class="tags">' + out.join('') + '</div>' : '';
+};
+const query = async (lat, lon) => {
+  const q = '[out:json][timeout:25];nwr["amenity"="parking"](around:1500,' + lat.toFixed(5) + ',' + lon.toFixed(5) + ');out center tags 300;';
+  for (const url of SERVERS) {
+    try {
+      const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (res.ok) return (await res.json()).elements || [];
+    } catch (e) { /* prueba el siguiente servidor */ }
+  }
+  throw new Error('sin servidor');
+};
+$('pkFind').addEventListener('click', async () => {
+  const btn = $('pkFind'); btn.disabled = true; MP.say('Buscando parkings cerca…');
+  try {
+    let c, m = MP.map();
+    if (m) { const ce = m.getCenter(); c = { lat: ce.lat, lon: ce.lng }; }
+    else { const p = await MP.getPos(); c = { lat: p.latitude, lon: p.longitude }; if (!MP.ensureMap(c.lat, c.lon)) throw new Error('mapa'); m = MP.map(); }
+    const els = await query(c.lat, c.lon);
+    const list = els.map(e => {
+      const t = e.tags || {}; const lat = e.lat ?? (e.center && e.center.lat), lon = e.lon ?? (e.center && e.center.lon);
+      return { t, lat, lon, k: kind(t), d: MP.distance(c, { lat, lon }) };
+    }).filter(x => x.lat != null && !/^(private|no|customers|permit|delivery)$/.test(x.t.access || '') && x.t.parking !== 'street_side' && x.t.parking !== 'lane')
+      .sort((a, b) => (b.t.name ? 1 : 0) - (a.t.name ? 1 : 0) || a.d - b.d);
+    if (layer) layer.remove();
+    layer = L.layerGroup().addTo(m);
+    list.forEach(x => {
+      const cls = x.k.under ? 'under' : x.k.free ? 'free' : '';
+      L.marker([x.lat, x.lon], { icon: L.divIcon({ className: '', html: '<div class="pk-pin ' + cls + '">P</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) })
+        .bindPopup('<b>' + MP.esc(label(x.t)) + '</b>' + tagsHtml(x.t, x.k) + '<a class="go" href="' + driveUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ir en coche</a>')
+        .addTo(layer);
+    });
+    const top = list.slice().sort((a, b) => a.d - b.d).filter(x => x.t.name || x.k.under).slice(0, 8);
+    $('pkList').innerHTML = top.length ? top.map(x => '<li><div><div class="nm">' + MP.esc(label(x.t)) + '</div><div class="ds">' + MP.fmtDist(x.d) + '</div>' + tagsHtml(x.t, x.k) + '</div><a href="' + driveUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ir</a></li>').join('') : '<li>No hay parkings con nombre cerca. Mira los iconos del mapa.</li>';
+    $('pkBox').hidden = false;
+    MP.say(list.length ? list.length + ' aparcamientos en el mapa. Toca una P para ver detalles.' : 'No encontré aparcamientos en esta zona. Mueve el mapa y vuelve a buscar.');
+    btn.textContent = 'Buscar parkings en esta zona';
+    document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    MP.say(e && e.code ? MP.errText(e) : 'No se pudo consultar los parkings ahora. Inténtalo en un momento.');
+  }
+  btn.disabled = false;
+});
+$('pkHide').addEventListener('click', () => { if (layer) { layer.remove(); layer = null; } $('pkBox').hidden = true; $('pkFind').textContent = 'Parkings cerca de aquí'; MP.say(''); });
 }
 </script>
 </body>
