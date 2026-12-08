@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F1E3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MiParking</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F1E3D'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='none' stroke='%2300B3B3' stroke-width='3'/%3E%3Ctext x='31' y='45' font-family='Arial' font-weight='800' font-size='36' fill='white' text-anchor='middle'%3EP%3C/text%3E%3Ccircle cx='46' cy='18' r='5' fill='%23FF5A1F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   MiParking · Sistema de diseño
+   Color: Ocean Navy #0F1E3D · Vibrant Teal #00B3B3 · Naranja #FF5A1F
+   Tipografía: Inter. Escala de 6 niveles (--fs-*), base 17 px en móvil.
+     1 display  · dirección del coche
+     2 título   · nombre de la app
+     3 encabezado de tarjeta
+     4 cuerpo y botones
+     5 secundario (zona, distancias, avisos)
+     6 etiqueta (fechas, chips, leyendas)
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --navy:#0F1E3D; --navy-2:#132649; --deep:#172945; --deep-2:#1E3354;
+  --line:rgb(167 179 197/.14); --line-2:rgb(167 179 197/.24);
+  --teal:#00B3B3; --teal-ink:#3FD3D0; --orange:#FF5A1F; --orange-ink:#FF7A47;
+  --white:#FFFFFF; --text:#EEF2F8; --soft:#A7B3C5; --mute:#8593A8; --ok:#3DDC97; --pay:#8DB4FF;
+  --fs-display:clamp(26px, 5.4vw + 6px, 32px);
+  --fs-title:20px;
+  --fs-h:18px;
+  --fs-body:17px;
+  --fs-btn:17px;
+  --fs-2:15px;
+  --fs-label:13.5px;
+  --lh-tight:1.18; --lh:1.45;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
+  --r-xl:22px; --r-lg:18px; --r-md:14px; --r-sm:10px; --r-pill:999px;
+  --h-btn:52px; --h-btn-lg:58px;
+  --shadow:0 1px 0 rgb(255 255 255/.04) inset, 0 12px 32px -18px rgb(0 0 0/.7);
+  --pad:clamp(16px, 4vw, 24px);
+  --i-music:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M9%2018V5l12-2v13'/%3E%3Ccircle%20cx='6'%20cy='18'%20r='3'/%3E%3Ccircle%20cx='18'%20cy='16'%20r='3'/%3E%3C/svg%3E");
+  --i-yt:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='2'%20y='5'%20width='20'%20height='14'%20rx='4'/%3E%3Cpath%20d='M10%209l5%203-5%203z'%20fill='black'/%3E%3C/svg%3E");
+  --i-fuel:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='white'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2021V5a2%202%200%200%201%202-2h6a2%202%200%200%201%202%202v16M3%2021h12M6%209h6M14%2010h2a2%202%200%200%201%202%202v4a1.5%201.5%200%200%200%203%200V8l-3-3'/%3E%3C/svg%3E");
+  --i-exp:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M14%204h6v6M10%2020H4v-6M20%204l-7%207M4%2020l7-7'/%3E%3C/svg%3E");
+  --i-shr:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M20%2010h-6V4M4%2014h6v6M14%2010l7-7M10%2014l-7%207'/%3E%3C/svg%3E");
+  --i-pin:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M12%2021s-7-6.2-7-12a7%207%200%200%201%2014%200c0%205.8-7%2012-7%2012z'/%3E%3Cpath%20d='M12%206v6M9%209h6'/%3E%3C/svg%3E");
+  --i-nav:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2011l18-8-8%2018-2-8z'/%3E%3C/svg%3E");
+  --i-loc:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='7'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='2'/%3E%3Cpath%20d='M12%202v3M12%2019v3M2%2012h3M19%2012h3'/%3E%3C/svg%3E");
+  --i-opt:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%207h10M18%207h2M4%2017h4M12%2017h8'/%3E%3Ccircle%20cx='16'%20cy='7'%20r='2'/%3E%3Ccircle%20cx='10'%20cy='17'%20r='2'/%3E%3C/svg%3E");
+  --i-ok:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%2012l5%205L20%207'/%3E%3C/svg%3E");
+  --i-clock:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'/%3E%3Cpath%20d='M12%207v5l3%202'/%3E%3C/svg%3E");
+  --i-gps:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='3'/%3E%3C/svg%3E");
+  --i-cam:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%208h3l2-3h6l2%203h3v11H4z'/%3E%3Ccircle%20cx='12'%20cy='13'%20r='3.5'/%3E%3C/svg%3E");
+  --i-note:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%204h14v16H5z'/%3E%3Cpath%20d='M9%209h6M9%2013h6M9%2017h3'/%3E%3C/svg%3E");
+  --i-time:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='13'%20r='8'/%3E%3Cpath%20d='M12%209v4l2%202M9%202h6'/%3E%3C/svg%3E");
+  --i-hist:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2012a9%209%200%201%200%203-6.7L3%208'/%3E%3Cpath%20d='M3%203v5h5M12%208v4l3%202'/%3E%3C/svg%3E");
+  --i-chev:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M6%209l6%206%206-6'/%3E%3C/svg%3E");
+  --i-arrow:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M5%2012h14M13%206l6%206-6%206'/%3E%3C/svg%3E");
+  --i-near-c:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%233FD3D0'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Ccircle%20cx='12'%20cy='12'%20r='3'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='8'/%3E%3Cpath%20d='M12%202v2M12%2020v2M2%2012h2M20%2012h2'/%3E%3C/svg%3E");
+  --i-p-c:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%233FD3D0'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='4'%20y='4'%20width='16'%20height='16'%20rx='4'/%3E%3Cpath%20d='M10%2016V8h3a2.5%202.5%200%200%201%200%205h-3'/%3E%3C/svg%3E");
+  --i-fuel-c:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%233FD3D0'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%2021V5a2%202%200%200%201%202-2h6a2%202%200%200%201%202%202v16M3%2021h12M6%209h6M14%2010h2a2%202%200%200%201%202%202v4a1.5%201.5%200%200%200%203%200V8l-3-3'/%3E%3C/svg%3E");
+  --i-radio-c:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%233FD3D0'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='3'%20y='8'%20width='18'%20height='12'%20rx='3'/%3E%3Cpath%20d='M7%208l10-5'/%3E%3Ccircle%20cx='8.5'%20cy='14'%20r='2.2'/%3E%3Cpath%20d='M14%2012.5h4M14%2015.5h4'/%3E%3C/svg%3E");
+  --i-hist-c:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='%233FD3D0'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M3%2012a9%209%200%201%200%203-6.7L3%208'/%3E%3Cpath%20d='M3%203v5h5M12%208v4l3%202'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--navy);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--navy);color:var(--text);font:500 var(--fs-body)/var(--lh) Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--orange)!important;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Cabecera ---------- */
+header{position:sticky;top:0;z-index:1000;background:rgb(15 30 61/.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) var(--pad) 10px}
+.hd{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:var(--s3)}
+.logo{position:relative;flex:none;width:38px;height:38px;border-radius:11px;background:var(--deep);border:2px solid var(--teal);display:grid;place-items:center;font-weight:800;font-size:19px;line-height:1;color:var(--white)}
+.logo::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--orange);border:2px solid var(--navy)}
+header h1{margin:0;font-size:var(--fs-title);font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--white)}
+header h1 b{color:var(--teal-ink);font-weight:800}
+header p{margin:2px 0 0;font-size:var(--fs-label);font-weight:500;color:var(--soft);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang{flex:none;height:36px;min-width:48px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:transparent;color:var(--text);font-weight:700;font-size:14px;letter-spacing:.04em;cursor:pointer;transition:border-color .2s}
+.lang:hover{border-color:var(--teal)}.lang:active{transform:scale(.96)}
+
+/* ---------- Estructura ---------- */
+main{max-width:600px;margin:0 auto;padding:var(--s4) var(--pad) var(--s8);display:grid;gap:var(--s4)}
+.card{background:var(--deep);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--s5);display:grid;gap:var(--s4);box-shadow:var(--shadow);animation:rise .28s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card h2{margin:0;font-size:var(--fs-h);font-weight:700;letter-spacing:-.01em;line-height:var(--lh-tight);color:var(--white);display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";flex:none;width:32px;height:32px;border-radius:10px;background:rgb(0 179 179/.13) var(--ic,none) center/18px no-repeat}
+
+/* ---------- Mapa ---------- */
+.mapwrap{position:relative;scroll-margin-top:76px}
+#map{height:clamp(240px, 40vh, 420px);border-radius:var(--r-xl);border:1px solid var(--line);background:var(--deep);overflow:hidden;box-shadow:var(--shadow);isolation:isolate;transition:height .35s ease;scroll-margin-top:76px}
+#map.map-lg{height:min(calc(100dvh - 112px), 900px);max-height:none}
+.empty{height:100%;display:grid;place-items:center;align-content:center;gap:var(--s3);text-align:center;color:var(--soft);padding:var(--s6);font-size:var(--fs-2);line-height:1.45;max-width:30ch;margin:0 auto}
+.empty::before{content:"";width:44px;height:44px;margin:0 auto;background:var(--teal);-webkit-mask:var(--i-pin) center/34px no-repeat;mask:var(--i-pin) center/34px no-repeat}
+.map-size{position:absolute;top:12px;right:12px;z-index:1000;width:42px;height:42px;border-radius:12px;border:1px solid var(--line-2);background:rgb(15 30 61/.92);color:var(--white);cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 16px rgb(0 0 0/.3)}
+.map-size::before{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--i-exp) center/contain no-repeat;mask:var(--i-exp) center/contain no-repeat}
+.map-size.on::before{-webkit-mask-image:var(--i-shr);mask-image:var(--i-shr)}
+.mapwrap:has(.empty) .map-size{display:none}
+.leaflet-container{font-family:inherit;background:var(--deep)}
+.leaflet-bar{border:0!important;border-radius:12px!important;overflow:hidden;box-shadow:0 6px 16px rgb(0 0 0/.3)!important}
+.leaflet-bar a{width:42px!important;height:42px!important;line-height:42px!important;font-size:20px!important;background:rgb(15 30 61/.92)!important;color:var(--white)!important;border-bottom:1px solid var(--line)!important}
+.leaflet-bar a:hover{color:var(--teal-ink)!important}
+.leaflet-touch .leaflet-control-zoom,.leaflet-control-zoom{margin:12px 0 0 12px!important}
+.leaflet-control-attribution{background:rgb(15 30 61/.78)!important;color:var(--soft)!important;border-radius:8px 0 0 0;font-size:11px;line-height:1.6;padding:0 6px!important}
+.leaflet-control-attribution a{color:var(--teal-ink)!important}
+.car-pin{width:40px;height:40px;border-radius:50% 50% 50% 0;background:var(--navy);transform:rotate(-45deg);border:3px solid var(--teal);box-shadow:0 6px 14px rgb(15 30 61/.45);display:grid;place-items:center;position:relative;animation:drop .45s cubic-bezier(.2,1.4,.4,1)}
+.car-pin::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--orange);border:2px solid var(--navy)}
+.car-pin span{transform:rotate(45deg);color:var(--white);font:800 17px Inter,system-ui,sans-serif}
+@keyframes drop{from{opacity:0;translate:0 -14px}to{opacity:1;translate:0 0}}
+.me-dot{width:16px;height:16px;border-radius:50%;background:var(--teal);border:3px solid var(--white);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(0 179 179/.5)}70%{box-shadow:0 0 0 14px rgb(0 179 179/0)}100%{box-shadow:0 0 0 0 rgb(0 179 179/0)}}
+.pk-pin{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:800 14px Inter,system-ui,sans-serif;color:#fff;background:#2E6BD6;border:2px solid #fff;box-shadow:0 3px 8px rgb(0 0 0/.35)}
+.pk-pin.free{background:#14A15A}.pk-pin.under{background:#6A4BD0}.pk-pin.gas{background:var(--orange);border-radius:50%}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--deep);color:var(--text);box-shadow:0 10px 28px rgb(0 0 0/.45)}
+.leaflet-popup-content-wrapper{border-radius:16px;border:1px solid var(--line)}
+.leaflet-popup-content{margin:14px 16px;font:500 var(--fs-2)/1.4 Inter,system-ui,sans-serif;min-width:200px}
+.leaflet-popup-content b{display:block;font-size:16px;font-weight:700;color:var(--white);margin-bottom:4px;line-height:1.25;padding-right:14px}
+.leaflet-popup-content a.go{display:inline-flex;align-items:center;gap:8px;margin-top:10px;height:40px;padding:0 14px;background:var(--teal);color:var(--navy)!important;font-weight:700;font-size:15px;text-decoration:none;border-radius:var(--r-sm)}
+.leaflet-container a.leaflet-popup-close-button{color:var(--soft);font-size:20px;width:30px;height:30px}
+
+/* ---------- Botón principal ---------- */
+.big{width:100%;min-height:var(--h-btn-lg);border:0;border-radius:var(--r-lg);background:var(--teal);color:var(--navy);font-size:18px;font-weight:800;letter-spacing:-.01em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 var(--s5);box-shadow:0 10px 24px -12px rgb(0 179 179/.75);transition:transform .12s ease,filter .2s ease}
+.big::before{content:"";flex:none;width:22px;height:22px;background:currentColor;-webkit-mask:var(--i-pin) center/contain no-repeat;mask:var(--i-pin) center/contain no-repeat}
+.big:hover{filter:brightness(1.06)}.big:active{transform:scale(.985)}
+.big:disabled{opacity:.7;cursor:progress}.big:disabled::before{animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -3px}}
+
+/* ---------- Mensaje de estado ---------- */
+.status{justify-self:center;max-width:100%;font-size:var(--fs-2);line-height:1.35;color:var(--text);text-align:left}
+.status:empty{display:none}
+.status:not(:empty){display:flex;align-items:center;gap:10px;background:var(--navy-2);border:1px solid var(--line);padding:9px 16px;border-radius:var(--r-lg);animation:rise .25s ease;margin-block:calc(var(--s1) * -1)}
+.status:not(:empty)::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgb(0 179 179/.18)}
+
+/* ---------- Tarjeta del coche ---------- */
+#spot{gap:var(--s3)}
+#spot h2{font-size:var(--fs-label);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-ink);gap:10px}
+#spot h2::before{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgb(255 90 31/.16)}
+.addr{font-size:var(--fs-display);font-weight:800;line-height:var(--lh-tight);letter-spacing:-.022em;color:var(--white);overflow-wrap:break-word;text-wrap:balance}
+.addr small{display:block;margin-top:6px;font-size:var(--fs-body);font-weight:500;letter-spacing:0;color:var(--soft);line-height:1.3;text-wrap:pretty}
+.dist{font-size:var(--fs-2);font-weight:700;color:var(--teal-ink)}
+.dist:empty{display:none}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;margin-bottom:var(--s1)}
+.meta span{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 11px;border-radius:var(--r-pill);background:rgb(15 30 61/.55);border:1px solid var(--line);font-size:var(--fs-label);font-weight:500;color:var(--soft)}
+.meta span::before{content:"";flex:none;width:14px;height:14px;background:var(--teal-ink);-webkit-mask:var(--i-clock) center/contain no-repeat;mask:var(--i-clock) center/contain no-repeat}
+.meta span:nth-child(2)::before{-webkit-mask-image:var(--i-gps);mask-image:var(--i-gps)}
+
+/* ---------- Botones ---------- */
+.row{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.btn{flex:1 1 150px;min-height:var(--h-btn);border-radius:var(--r-md);border:1px solid var(--line-2);background:var(--navy);color:var(--text);font-weight:650;font-size:var(--fs-btn);line-height:1.2;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 var(--s4);text-align:center;transition:transform .12s ease,background .2s ease,border-color .2s ease}
+.btn:hover{border-color:rgb(0 179 179/.55)}.btn:active{transform:scale(.975)}
+.btn.go{background:var(--teal);border-color:var(--teal);color:var(--navy);font-weight:700}
+.btn.go:hover{filter:brightness(1.06)}
+.btn.go::before,#locate::before,#clear::before,label.btn::before{content:"";flex:none;width:19px;height:19px;background:currentColor;-webkit-mask:var(--i-nav) center/contain no-repeat;mask:var(--i-nav) center/contain no-repeat}
+#locate::before{-webkit-mask-image:var(--i-loc);mask-image:var(--i-loc);background:var(--teal-ink)}
+label.btn::before{-webkit-mask-image:var(--i-cam);mask-image:var(--i-cam);background:var(--teal-ink)}
+#clear{background:transparent;border-color:transparent;color:var(--orange-ink);min-height:44px;font-size:var(--fs-2);font-weight:650;margin-top:calc(var(--s1) * -1)}
+#clear:hover{background:rgb(255 90 31/.08)}
+#clear::before{width:17px;height:17px;-webkit-mask-image:var(--i-ok);mask-image:var(--i-ok)}
+#pkHide,#gasHide{background:transparent;border-color:transparent;color:var(--soft);min-height:42px;font-size:var(--fs-2);font-weight:600;flex:none;justify-self:center;padding:0 var(--s4)}
+#pkHide:hover,#gasHide:hover{color:var(--text);background:rgb(255 255 255/.05)}
+
+/* ---------- Más opciones ---------- */
+.more{border:1px solid var(--line);border-radius:var(--r-md);background:rgb(15 30 61/.45);overflow:hidden}
+.more summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:var(--h-btn);padding:0 var(--s4);font-weight:650;font-size:var(--fs-btn);color:var(--text);white-space:nowrap}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"";flex:none;width:19px;height:19px;background:var(--teal-ink);-webkit-mask:var(--i-opt) center/contain no-repeat;mask:var(--i-opt) center/contain no-repeat}
+.more summary .hint{margin-left:auto;font-size:var(--fs-label);font-weight:500;color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.more summary::after{content:"";flex:none;margin-left:auto;width:18px;height:18px;background:var(--soft);-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat;transition:transform .25s ease}
+.more summary .hint+*,.more summary:has(.hint)::after{margin-left:6px}
+.more[open] summary::after{transform:rotate(180deg)}
+.more[open] summary{border-bottom:1px solid var(--line)}
+@supports (interpolate-size:allow-keywords){:root{interpolate-size:allow-keywords}}
+.more::details-content{block-size:0;overflow:hidden;transition:block-size .3s ease,content-visibility .3s allow-discrete}
+.more[open]::details-content{block-size:auto}
+.moreIn{display:grid;gap:var(--s5);padding:var(--s4)}
+label{font-size:var(--fs-label);font-weight:600;color:var(--soft);display:grid;gap:var(--s2);line-height:1.3}
+input[type=text],select{width:100%;min-height:50px;font-size:16px;font-weight:500;padding:0 var(--s4);border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--navy);color:var(--text);transition:border-color .2s,box-shadow .2s}
+input[type=text]::placeholder{color:var(--mute)}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgb(0 179 179/.2)}
+select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer}
+.rctl{position:relative}
+.rctl:has(select)::after{content:"";position:absolute;right:16px;top:50%;width:18px;height:18px;margin-top:-9px;background:var(--soft);-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat;pointer-events:none}
+.photo img{width:100%;max-height:220px;object-fit:cover;border-radius:var(--r-md);display:block;border:1px solid var(--line)}
+.photo:empty{display:none}
+.timer{display:grid;gap:var(--s2)}
+.timer>span{display:flex;align-items:center;gap:8px;font-size:var(--fs-label);font-weight:600;color:var(--soft)}
+.timer>span::before{content:"";flex:none;width:16px;height:16px;background:var(--teal-ink);-webkit-mask:var(--i-time) center/contain no-repeat;mask:var(--i-time) center/contain no-repeat}
+.timer .row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--navy);border:1px solid var(--line);border-radius:var(--r-md);padding:4px}
+.timer .row .btn{min-height:42px;border:0;border-radius:var(--r-sm);background:transparent;font-size:var(--fs-2);font-weight:600;padding:0 2px;white-space:nowrap}
+.timer .row .btn:hover{background:var(--deep-2)}
+.timer strong{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--white);letter-spacing:-.01em}
+.timer strong:empty{display:none}
+.late{color:var(--orange-ink)!important}
+
+/* ---------- Cerca de ti ---------- */
+#exploreBox{gap:var(--s3)}
+#exploreBox h2{--ic:var(--i-near-c)}
+.find{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.pk-btn{min-height:100px;border-radius:var(--r-lg);border:1px solid var(--line-2);background:var(--navy);color:var(--text);font-weight:650;font-size:var(--fs-2);line-height:1.28;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:var(--s3);padding:var(--s4);text-align:left;transition:transform .12s ease,border-color .2s ease}
+.pk-btn::before{content:"P";flex:none;width:34px;height:34px;border-radius:10px;background:var(--teal);color:var(--navy);font-weight:800;font-size:17px;line-height:1;display:grid;place-items:center}
+.pk-btn:hover{border-color:rgb(0 179 179/.6)}.pk-btn:active{transform:scale(.97)}
+.pk-btn:disabled{opacity:.6;cursor:progress}
+.pk-btn.gas::before{content:"";background:var(--orange) var(--i-fuel) center/19px no-repeat}
+.pk-btn.gas:hover{border-color:rgb(255 90 31/.6)}
+
+/* ---------- Listas de resultados ---------- */
+#pkBox h2{--ic:var(--i-p-c)} #gasBox h2{--ic:var(--i-fuel-c)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs-label);color:var(--soft);margin-top:calc(var(--s2) * -1)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;background:#2E6BD6}
+.legend i.free{background:#14A15A}.legend i.under{background:#6A4BD0}
+ul.pk{list-style:none;margin:0;padding:0;display:grid}
+ul.pk li{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);border-top:1px solid var(--line);padding:var(--s3) 0}
+ul.pk li:first-child{border-top:0;padding-top:0}
+ul.pk li:last-child{padding-bottom:0}
+ul.pk li>div{flex:1}
+ul.pk .nm{font-weight:650;font-size:16px;line-height:1.3;color:var(--white)}
+ul.pk .ds{display:inline;font-size:var(--fs-label);color:var(--teal-ink);font-weight:700}
+ul.pk .tags{display:inline}
+ul.pk li>div>.tags .tag::before,.leaflet-popup-content .tag+.tag::before{content:"·";margin:0 7px;color:var(--mute)}
+ul.pk a{flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:var(--r-pill);background:rgb(0 179 179/.14);color:var(--teal-ink);font-weight:700;font-size:var(--fs-2);text-decoration:none;white-space:nowrap}
+ul.pk a::after{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--i-arrow) center/contain no-repeat;mask:var(--i-arrow) center/contain no-repeat}
+ul.pk a:hover{background:var(--teal);color:var(--navy)}
+.tags{display:flex;flex-wrap:wrap;margin-top:2px}
+.tag{font-size:var(--fs-label);font-weight:500;color:var(--soft);line-height:1.5}
+.tag.free{color:var(--ok)}.tag.pay{color:var(--pay)}
+
+/* ---------- Radio ---------- */
+#radioBox h2{--ic:var(--i-radio-c)}
+.rtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--navy);border:1px solid var(--line);border-radius:var(--r-md);padding:4px}
+.rtabs button{min-height:42px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--soft);font-weight:600;font-size:var(--fs-2);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.rtabs button.on{background:var(--deep-2);color:var(--white)}
+ul.rlist{list-style:none;margin:0;padding:0;display:grid;max-height:min(460px,62vh);overflow:auto;overscroll-behavior:contain}
+ul.rlist li{display:flex;align-items:center;gap:var(--s3);padding:10px 0;border-top:1px solid var(--line)}
+ul.rlist li:first-child{border-top:0;padding-top:2px}
+.rlogo{width:44px;height:44px;border-radius:12px;background:var(--navy) center/cover no-repeat;flex:none;display:grid;place-items:center;font-weight:800;color:var(--teal-ink);font-size:17px;border:1px solid var(--line)}
+.rinfo{flex:1;min-width:0}
+.rinfo b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:650;line-height:1.28;color:var(--white)}
+.rinfo span{display:block;font-size:var(--fs-label);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.rinfo span::first-letter{text-transform:uppercase}
+.rplay,.rfav{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;flex:none;display:grid;place-items:center;transition:transform .12s ease}
+.rplay:active,.rfav:active{transform:scale(.92)}
+.rplay{background:var(--teal);color:var(--navy)}.rplay.on{background:var(--orange);color:#fff}
+.rplay::before{content:"";width:16px;height:16px;margin-left:2px;background:currentColor;clip-path:polygon(18% 6%,94% 50%,18% 94%)}
+.rplay.on::before{margin-left:0;clip-path:polygon(14% 8%,40% 8%,40% 92%,14% 92%,14% 8%,60% 8%,86% 8%,86% 92%,60% 92%,60% 8%)}
+.rfav{width:36px;background:transparent;color:var(--mute);font-size:22px;line-height:1}.rfav.on{color:var(--orange)}
+.rempty{color:var(--soft);font-size:var(--fs-2);padding:var(--s2) 0}
+.rlinks{display:flex;gap:var(--s2);border-top:1px solid var(--line);padding-top:var(--s4)}
+.rlinks a{flex:1 1 0;min-height:46px;border-radius:var(--r-pill);border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);text-decoration:none;font-weight:600;font-size:var(--fs-2);white-space:nowrap;padding:0 var(--s3)}
+.rlinks a:hover{background:rgb(255 255 255/.05)}
+.rlinks a::before{content:"";width:18px;height:18px;flex:none;-webkit-mask:var(--i-music) center/contain no-repeat;mask:var(--i-music) center/contain no-repeat;background:#1DB954}
+.rlinks a.yt::before{-webkit-mask-image:var(--i-yt);mask-image:var(--i-yt);background:#FF3B30}
+#player{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:rgb(15 30 61/.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:var(--s3);animation:rise .25s ease}
+#player .rinfo b{-webkit-line-clamp:1}
+#player .rinfo span{color:var(--teal-ink)}
+#player .stop{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:transparent;color:var(--soft);font-size:15px;cursor:pointer;flex:none}
+body.playing{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+
+/* ---------- Historial y pie ---------- */
+#histBox h2{--ic:var(--i-hist-c)}
+ul.hist{list-style:none;margin:0;padding:0;display:grid}
+ul.hist li{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);font-size:var(--fs-2);color:var(--text);border-top:1px solid var(--line);padding:var(--s3) 0;line-height:1.35}
+ul.hist li:first-child{border-top:0;padding-top:0}
+ul.hist li:last-child{padding-bottom:0}
+ul.hist a{flex:none;color:var(--teal-ink);font-weight:700;font-size:var(--fs-2);white-space:nowrap;text-decoration:none;height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:var(--r-pill);background:rgb(0 179 179/.12)}
+small.note{display:block;color:var(--mute);font-size:var(--fs-label);line-height:1.45;text-align:center;padding:var(--s2) var(--s4) 0;max-width:46ch;justify-self:center}
+
+/* ---------- Teléfonos pequeños ---------- */
+@media (max-width:374px){
+  :root{--fs-body:16px;--fs-2:14.5px;--fs-btn:16px;--fs-h:17px;--pad:14px}
+  .card{padding:var(--s4)}
+  header p{font-size:12.5px}
+}
+/* ---------- Tablet y escritorio: mapa a la izquierda, panel a la derecha ---------- */
+@media (min-width:760px){
+  :root{--fs-h:19px}
+  .hd{max-width:1180px}
+  main{max-width:1180px;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);align-items:start;column-gap:var(--s6);row-gap:var(--s4);padding-top:var(--s6)}
+  main>*{grid-column:2}
+  .mapwrap{grid-column:1;grid-row:1 / span 40;position:sticky;top:84px}
+  #map,#map.map-lg{height:calc(100dvh - 112px);min-height:420px;max-height:none}
+  .map-size{display:none}
+}
+@media (min-width:760px) and (max-width:899px){
+  main{grid-template-columns:minmax(0,1fr) minmax(320px,1fr)}
+}
+
+/* ---------- Ajustes tras revisión visual (v2) ---------- */
+#spot .row .btn{flex-basis:100%}
+.tag,.ds{white-space:nowrap}
+@media (max-width:479px){.more summary .hint{display:none}.more summary::after,.more summary:has(.hint)::after{margin-left:auto}}
+
+/* v3: metadatos de resultados en una línea que se parte entre etiquetas, nunca dentro */
+ul.pk li>div{display:flex;flex-wrap:wrap;align-items:baseline;row-gap:2px}
+ul.pk .nm{flex:0 0 100%;margin-bottom:2px}
+ul.pk li>div>.tags{display:contents}
+ul.pk li>div>.tags .tag::before{content:"·";margin:0 7px;color:var(--mute)}
+small.note{max-width:52ch}
+
+/* v4: etiquetas como fichas discretas (se parten limpias, sin separadores huérfanos) */
+ul.pk li>div{column-gap:6px;row-gap:6px}
+ul.pk li>div>.tags .tag::before,.leaflet-popup-content .tag+.tag::before{content:none}
+ul.pk .ds{margin-right:2px}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:var(--r-pill);background:rgb(255 255 255/.06);font-size:13px;font-weight:600;color:var(--soft)}
+.tag.free{background:rgb(61 220 151/.12)}.tag.pay{background:rgb(141 180 255/.13)}
+.leaflet-popup-content .tags{gap:6px;margin-top:6px}
+/* v5: zona azul en 2×2 en teléfonos estrechos */
+@media (max-width:399px){.timer .row{grid-template-columns:1fr 1fr}}
+.rlinks{flex-wrap:wrap}
+.rlinks a{flex:1 1 140px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="logo" aria-hidden="true">P</div>
+    <div style="flex:1"><h1>Mi<b>Parking</b></h1><p>Aparca, marca y olvídate.</p></div>
+    <button class="lang" id="langBtn" type="button" aria-label="Change language to English">EN</button>
+  </div>
+</header>
+
+<main>
+  <div class="mapwrap"><div id="map"><div class="empty">Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.</div></div><button class="map-size" id="mapSize" type="button" aria-label="Agrandar mapa"></button></div>
+
+  <button class="big" id="park">MiParking</button>
+  <div class="status" id="status" role="status"></div>
+
+  <section class="card" id="spot" hidden>
+    <h2>Tu coche está en</h2>
+    <div class="addr" id="addr">—</div>
+    <div class="dist" id="dist">—</div>
+    <div class="meta" id="meta"></div>
+    <div class="row">
+      <a class="btn go" id="nav" href="#" target="_blank" rel="noopener">Cómo llegar andando</a>
+      <button class="btn" id="locate">Dónde estoy yo</button>
+    </div>
+    <details class="more"><summary>Más opciones <span class="hint">Nota · foto · zona azul</span></summary><div class="moreIn">
+    <label>Nota (calle, número, planta, color de zona…)
+      <input type="text" id="note" placeholder="Ej.: zona azul, frente a la farmacia">
+    </label>
+    <div class="photo" id="photoBox"></div>
+    <div class="row">
+      <label class="btn" for="photo">Hacer foto del sitio</label>
+      <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+    </div>
+    <div class="timer">
+      <span>Zona MAR, azul o verde:</span>
+      <div class="row" style="flex:1 1 220px">
+        <button class="btn" data-min="60">MAR 1 h</button>
+        <button class="btn" data-min="120">Azul 2 h</button>
+        <button class="btn" data-min="180">Verde 3 h</button>
+        <button class="btn" data-min="0">Quitar</button>
+      </div>
+      <strong id="left"></strong>
+    </div>
+    </div></details>
+    <button class="btn" id="clear">Ya recogí el coche</button>
+  </section>
+
+  <section class="card" id="exploreBox">
+    <h2>Cerca de ti</h2>
+    <div class="find"><button class="pk-btn" id="pkFind">Parkings cerca de aquí</button><button class="pk-btn gas" id="gasFind">Gasolineras cerca</button></div>
+  </section>
+
+  <section class="card" id="pkBox" hidden>
+    <h2>Dónde aparcar</h2>
+    <div class="legend"><span><i></i>De pago</span><span><i class="free"></i>Gratis</span><span><i class="under"></i>Subterráneo o edificio</span></div>
+    <ul class="pk" id="pkList"></ul>
+    <button class="btn" id="pkHide">Ocultar parkings</button>
+  </section>
+
+  <section class="card" id="gasBox" hidden>
+    <h2>Gasolineras cerca</h2>
+    <ul class="pk" id="gasList"></ul>
+    <button class="btn" id="gasHide">Ocultar gasolineras</button>
+  </section>
+
+  <section class="card" id="radioBox">
+    <h2>Radio</h2>
+    <div class="rtabs" role="tablist">
+      <button class="on" data-tab="fav">Favoritas</button>
+      <button data-tab="top">Populares</button>
+      <button data-tab="find">Buscar</button>
+    </div>
+    <div class="rctl" id="rTopCtl" hidden>
+      <select id="rCountry" aria-label="País">
+        <option value="">Todo el mundo</option><option value="PE" selected>Perú</option><option value="ES">España</option><option value="MX">México</option><option value="CO">Colombia</option><option value="AR">Argentina</option><option value="CL">Chile</option><option value="EC">Ecuador</option><option value="VE">Venezuela</option><option value="US">Estados Unidos</option>
+      </select>
+    </div>
+    <div class="rctl" id="rFindCtl" hidden>
+      <input type="text" id="rQuery" placeholder="Nombre de la emisora" enterkeyhint="search">
+    </div>
+    <ul class="rlist" id="rList"></ul>
+    <div class="rlinks"><a class="sp" href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a><a class="yt" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music</a></div>
+  </section>
+
+  <section class="card" id="histBox" hidden>
+    <h2>Últimos sitios</h2>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <small class="note">Los datos se guardan solo en este móvil. Para que funcione, permite el acceso a la ubicación cuando lo pida.</small>
+</main>
+<div id="player" hidden><div class="rlogo" id="pLogo"></div><div class="rinfo"><b id="pName"></b><span id="pState">Conectando…</span></div><button class="rplay on" id="pToggle" aria-label="Pausar"></button><button class="stop" id="pStop" aria-label="Cerrar radio">✕</button></div>
+<audio id="audio" preload="none"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'aparque-v1';
+const geocode = async c => {
+  try {
+    const u = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=es&lat=' + c.lat + '&lon=' + c.lon;
+    const j = await (await fetch(u)).json(); const a = j.address || {};
+    const street = a.road || a.pedestrian || a.footway || a.square || a.neighbourhood || '';
+    if (!street) return null;
+    return { street: street + (a.house_number ? ', ' + a.house_number : ''), area: [a.suburb || a.quarter || a.neighbourhood, a.city || a.town || a.village].filter(Boolean).join(', ') };
+  } catch (e) { return null; }
+};
+const fillAddr = async () => {
+  const c = data.cur; if (!c || c.addr) return;
+  const a = await geocode(c); if (a && data.cur === c) { c.addr = a; save(); render(); }
+};
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { cur: null, hist: [] }; } catch (e) { return { cur: null, hist: [] }; } };
+let data = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { say('No se pudo guardar (memoria llena). Prueba sin foto.'); } };
+const say = t => { $('status').textContent = t; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtTime = ts => new Date(ts).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fmtDist = m => m < 1000 ? Math.round(m) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km';
+const navUrl = (lat, lon) => 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lon + '&travelmode=walking';
+
+let map = null, carMarker = null, meMarker = null, me = null, watchId = null;
+const ensureMap = (lat, lon) => {
+  if (typeof L === 'undefined') { $('map').innerHTML = '<div class="empty">No se pudo cargar el mapa. Usa "Cómo llegar andando".</div>'; return false; }
+  if (!map) {
+    $('map').innerHTML = '';
+    map = L.map('map', { zoomControl: true, attributionControl: true }).setView([lat, lon], 17);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  }
+  return true;
+};
+const carIcon = () => L.divIcon({ className: '', html: '<div class="car-pin"><span>P</span></div>', iconSize: [38, 38], iconAnchor: [19, 38] });
+const meIcon = () => L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+
+const getPos = () => new Promise((res, rej) => {
+  if (!navigator.geolocation) return rej(new Error('Este navegador no da la ubicación.'));
+  navigator.geolocation.getCurrentPosition(p => res(p.coords), e => rej(e), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+});
+const errText = e => e && e.code === 1 ? 'Has bloqueado la ubicación. Actívala en los permisos del navegador para esta página.' : e && e.code === 3 ? 'El GPS tarda en responder. Sal a cielo abierto y vuelve a intentarlo.' : 'No se pudo obtener la ubicación.';
+
+const distance = (a, b) => {
+  const R = 6371000, t = x => x * Math.PI / 180;
+  const dLat = t(b.lat - a.lat), dLon = t(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+
+const render = () => {
+  const c = data.cur;
+  $('spot').hidden = !c;
+  $('park').textContent = c ? 'MiParking (nuevo sitio)' : 'MiParking';
+  if (c) {
+    if (ensureMap(c.lat, c.lon)) {
+      if (!carMarker) carMarker = L.marker([c.lat, c.lon], { icon: carIcon() }).addTo(map);
+      else carMarker.setLatLng([c.lat, c.lon]);
+      if (!me) map.setView([c.lat, c.lon], 17);
+    }
+    $('nav').href = navUrl(c.lat, c.lon);
+    $('addr').innerHTML = c.addr ? esc(c.addr.street) + (c.addr.area ? '<small>' + esc(c.addr.area) + '</small>' : '') : '<small>Buscando el nombre de la calle…</small>';
+    $('meta').innerHTML = '<span>Aparcado: ' + esc(fmtTime(c.t)) + '</span><span>Precisión: ±' + Math.round(c.acc) + ' m</span>';
+    $('dist').textContent = me ? fmtDist(distance(me, c)) + ' de ti' : '';
+    $('note').value = c.note || '';
+    $('photoBox').innerHTML = c.photo ? '<img alt="Foto del sitio donde aparcaste" src="' + c.photo + '">' : '';
+  } else {
+    if (carMarker && map) { map.removeLayer(carMarker); carMarker = null; }
+  }
+  const h = data.hist.slice(0, 5);
+  $('histBox').hidden = !h.length;
+  $('hist').innerHTML = h.map(x => '<li><span>' + esc(fmtTime(x.t)) + (x.addr ? ' · ' + esc(x.addr.street) : '') + (x.note ? ' · ' + esc(x.note) : '') + '</span><a href="' + navUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ver</a></li>').join('');
+  tick();
+};
+
+$('park').addEventListener('click', async () => {
+  $('park').disabled = true; say('Buscando tu posición…');
+  try {
+    const p = await getPos();
+    if (data.cur) data.hist.unshift({ lat: data.cur.lat, lon: data.cur.lon, t: data.cur.t, note: data.cur.note || '', addr: data.cur.addr || null });
+    data.hist = data.hist.slice(0, 10);
+    data.cur = { lat: p.latitude, lon: p.longitude, acc: p.accuracy, t: Date.now(), note: '', photo: '', until: 0 };
+    me = { lat: p.latitude, lon: p.longitude };
+    save(); render(); fillAddr();
+    say(p.accuracy > 50 ? 'Guardado, pero con poca precisión (±' + Math.round(p.accuracy) + ' m). Añade una nota o una foto.' : 'Guardado. ¡Ya puedes olvidarte!');
+  } catch (e) { say(errText(e)); }
+  $('park').disabled = false;
+});
+
+$('locate').addEventListener('click', () => {
+  if (!navigator.geolocation) return say('Este navegador no da la ubicación.');
+  say('Siguiendo tu posición…');
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  watchId = navigator.geolocation.watchPosition(p => {
+    me = { lat: p.coords.latitude, lon: p.coords.longitude };
+    if (map) {
+      if (!meMarker) meMarker = L.marker([me.lat, me.lon], { icon: meIcon() }).addTo(map);
+      else meMarker.setLatLng([me.lat, me.lon]);
+      if (data.cur) map.fitBounds(L.latLngBounds([[me.lat, me.lon], [data.cur.lat, data.cur.lon]]), { padding: [50, 50], maxZoom: 18 });
+    }
+    say(''); render();
+  }, e => say(errText(e)), { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+});
+
+let noteTimer = null;
+$('note').addEventListener('input', () => {
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { if (data.cur) { data.cur.note = $('note').value.trim(); save(); } }, 400);
+});
+
+$('photo').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f || !data.cur) return;
+  const img = new Image();
+  img.onload = () => {
+    const max = 900, k = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    data.cur.photo = cv.toDataURL('image/jpeg', 0.7);
+    URL.revokeObjectURL(img.src);
+    save(); render(); say('Foto guardada.');
+  };
+  img.src = URL.createObjectURL(f);
+  e.target.value = '';
+});
+
+document.querySelectorAll('[data-min]').forEach(b => b.addEventListener('click', () => {
+  if (!data.cur) return;
+  const m = +b.dataset.min;
+  data.cur.until = m ? Date.now() + m * 60000 : 0;
+  save(); tick();
+}));
+
+function tick() {
+  const c = data.cur, el = $('left');
+  if (!c || !c.until) { el.textContent = ''; el.className = ''; return; }
+  const ms = c.until - Date.now();
+  const a = Math.abs(ms), h = Math.floor(a / 3600000), m = Math.floor(a % 3600000 / 60000), s = Math.floor(a % 60000 / 1000);
+  const txt = (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(s).padStart(2, '0');
+  el.textContent = ms >= 0 ? 'Quedan ' + txt : '¡Caducado hace ' + txt + '!';
+  el.className = ms < 600000 ? 'late' : '';
+}
+const ticker = setInterval(tick, 1000);
+
+$('clear').addEventListener('click', () => {
+  if (!data.cur) return;
+  data.hist.unshift({ lat: data.cur.lat, lon: data.cur.lon, t: data.cur.t, note: data.cur.note || '', addr: data.cur.addr || null });
+  data.hist = data.hist.slice(0, 10);
+  data.cur = null; save(); render(); say('Hecho. La próxima vez, pulsa MiParking.');
+});
+
+render(); fillAddr();
+window.MP = { ensureMap: ensureMap, map: () => map, getPos: getPos, errText: errText, distance: distance, fmtDist: fmtDist, esc: esc, say: say };
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+let layer = null;
+const kind = t => {
+  const under = /underground|multi-storey|rooftop/.test(t.parking || '');
+  const free = t.fee === 'no';
+  return { under, free, pay: t.fee === 'yes' || (!free && /underground|multi-storey/.test(t.parking || '')) };
+};
+const label = t => t.name || t.operator || (/underground/.test(t.parking || '') ? 'Parking subterráneo' : /multi-storey/.test(t.parking || '') ? 'Parking en edificio' : 'Aparcamiento');
+const driveUrl = (lat, lon) => 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lon + '&travelmode=driving';
+const tagsHtml = (t, k) => {
+  const out = [];
+  if (k.free) out.push('<span class="tag free">Gratis</span>'); else if (k.pay) out.push('<span class="tag pay">De pago</span>');
+  if (/underground/.test(t.parking || '')) out.push('<span class="tag">Subterráneo</span>');
+  else if (/multi-storey/.test(t.parking || '')) out.push('<span class="tag">Edificio</span>');
+  if (t.capacity) out.push('<span class="tag">' + MP.esc(t.capacity) + ' plazas</span>');
+  if (t.opening_hours) out.push('<span class="tag">' + MP.esc(t.opening_hours === '24/7' ? 'Abierto 24 h' : t.opening_hours) + '</span>');
+  return out.length ? '<div class="tags">' + out.join('') + '</div>' : '';
+};
+const query = async (lat, lon) => {
+  const q = '[out:json][timeout:25];nwr["amenity"="parking"](around:1500,' + lat.toFixed(5) + ',' + lon.toFixed(5) + ');out center tags 300;';
+  for (let round = 0; round < 2; round++) {
+    for (const url of SERVERS) {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
+        if (res.ok) { const j = await res.json(); if (j && Array.isArray(j.elements)) { clearTimeout(tm); return j.elements; } }
+      } catch (e) { /* prueba el siguiente servidor */ }
+      clearTimeout(tm);
+    }
+    MP.say('El servidor de mapas está ocupado, reintentando…');
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  throw new Error('sin servidor');
+};
+$('pkFind').addEventListener('click', async () => {
+  const btn = $('pkFind'); btn.disabled = true; MP.say('Buscando parkings cerca…');
+  try {
+    let c, m = MP.map();
+    if (m) { const ce = m.getCenter(); c = { lat: ce.lat, lon: ce.lng }; }
+    else { const p = await MP.getPos(); c = { lat: p.latitude, lon: p.longitude }; if (!MP.ensureMap(c.lat, c.lon)) throw new Error('mapa'); m = MP.map(); }
+    const els = await query(c.lat, c.lon);
+    const list = els.map(e => {
+      const t = e.tags || {}; const lat = e.lat ?? (e.center && e.center.lat), lon = e.lon ?? (e.center && e.center.lon);
+      return { t, lat, lon, k: kind(t), d: MP.distance(c, { lat, lon }) };
+    }).filter(x => x.lat != null && !/^(private|no|customers|permit|delivery)$/.test(x.t.access || '') && x.t.parking !== 'street_side' && x.t.parking !== 'lane')
+      .sort((a, b) => (b.t.name ? 1 : 0) - (a.t.name ? 1 : 0) || a.d - b.d);
+    if (layer) layer.remove();
+    layer = L.layerGroup().addTo(m);
+    list.forEach(x => {
+      const cls = x.k.under ? 'under' : x.k.free ? 'free' : '';
+      L.marker([x.lat, x.lon], { icon: L.divIcon({ className: '', html: '<div class="pk-pin ' + cls + '">P</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) })
+        .bindPopup('<b>' + MP.esc(label(x.t)) + '</b>' + tagsHtml(x.t, x.k) + '<a class="go" href="' + driveUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ir en coche</a>')
+        .addTo(layer);
+    });
+    const top = list.slice().sort((a, b) => a.d - b.d).filter(x => x.t.name || x.k.under).slice(0, 8);
+    $('pkList').innerHTML = top.length ? top.map(x => '<li><div><div class="nm">' + MP.esc(label(x.t)) + '</div><div class="ds">' + MP.fmtDist(x.d) + '</div>' + tagsHtml(x.t, x.k) + '</div><a href="' + driveUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ir</a></li>').join('') : '<li>No hay parkings con nombre cerca. Mira los iconos del mapa.</li>';
+    $('pkBox').hidden = false;
+    MP.say(list.length ? list.length + ' aparcamientos en el mapa. Toca una P para ver detalles.' : 'No encontré aparcamientos en esta zona. Mueve el mapa y vuelve a buscar.');
+    btn.textContent = 'Parkings en esta zona';
+    document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    MP.say(e && e.code ? MP.errText(e) : 'No se pudo consultar los parkings ahora. Inténtalo en un momento.');
+  }
+  btn.disabled = false;
+});
+$('pkHide').addEventListener('click', () => { if (layer) { layer.remove(); layer = null; } $('pkBox').hidden = true; $('pkFind').textContent = 'Parkings cerca de aquí'; MP.say(''); });
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+let layer = null;
+const driveUrl = (lat, lon) => 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lon + '&travelmode=driving';
+const name = t => t.name || t.brand || t.operator || 'Gasolinera';
+const tags = t => {
+  const o = [];
+  if (t.brand && t.name && t.brand !== t.name) o.push(t.brand);
+  if (t.opening_hours) o.push(t.opening_hours === '24/7' ? 'Abierta 24 h' : t.opening_hours);
+  if (t['fuel:diesel'] === 'yes') o.push('Diésel');
+  if (t['fuel:lpg'] === 'yes') o.push('GLP');
+  if (t.self_service === 'yes' || t.automated === 'yes') o.push('Autoservicio');
+  return o.length ? '<div class="tags">' + o.map(x => '<span class="tag">' + MP.esc(x) + '</span>').join('') + '</div>' : '';
+};
+const query = async (lat, lon) => {
+  const q = '[out:json][timeout:25];nwr["amenity"="fuel"](around:3000,' + lat.toFixed(5) + ',' + lon.toFixed(5) + ');out center tags 100;';
+  for (let round = 0; round < 2; round++) {
+    for (const url of SERVERS) {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
+        if (res.ok) { const j = await res.json(); if (j && Array.isArray(j.elements)) { clearTimeout(tm); return j.elements; } }
+      } catch (e) { /* prueba el siguiente servidor */ }
+      clearTimeout(tm);
+    }
+    MP.say('El servidor de mapas está ocupado, reintentando…');
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  throw new Error('sin servidor');
+};
+$('gasFind').addEventListener('click', async () => {
+  const btn = $('gasFind'); btn.disabled = true; MP.say('Buscando gasolineras cerca…');
+  try {
+    let c, m = MP.map();
+    if (m) { const ce = m.getCenter(); c = { lat: ce.lat, lon: ce.lng }; }
+    else { const p = await MP.getPos(); c = { lat: p.latitude, lon: p.longitude }; if (!MP.ensureMap(c.lat, c.lon)) throw new Error('mapa'); m = MP.map(); }
+    const els = await query(c.lat, c.lon);
+    const list = els.map(e => { const t = e.tags || {}; const lat = e.lat ?? (e.center && e.center.lat), lon = e.lon ?? (e.center && e.center.lon); return { t, lat, lon, d: MP.distance(c, { lat, lon }) }; })
+      .filter(x => x.lat != null && !/^(private|no)$/.test(x.t.access || '')).sort((a, b) => a.d - b.d);
+    if (layer) layer.remove();
+    layer = L.layerGroup().addTo(m);
+    list.forEach(x => L.marker([x.lat, x.lon], { icon: L.divIcon({ className: '', html: '<div class="pk-pin gas">G</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) })
+      .bindPopup('<b>' + MP.esc(name(x.t)) + '</b>' + tags(x.t) + '<a class="go" href="' + driveUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ir en coche</a>').addTo(layer));
+    $('gasList').innerHTML = list.length ? list.slice(0, 8).map(x => '<li><div><div class="nm">' + MP.esc(name(x.t)) + '</div><div class="ds">' + MP.fmtDist(x.d) + '</div>' + tags(x.t) + '</div><a href="' + driveUrl(x.lat, x.lon) + '" target="_blank" rel="noopener">Ir</a></li>').join('') : '<li>No hay gasolineras en esta zona.</li>';
+    $('gasBox').hidden = false;
+    if (list.length) m.fitBounds(L.latLngBounds([[c.lat, c.lon]].concat(list.slice(0, 5).map(x => [x.lat, x.lon]))), { padding: [50, 50], maxZoom: 16 });
+    MP.say(list.length ? list.length + ' gasolineras cerca. Toca una G para ver detalles.' : 'No encontré gasolineras en esta zona.');
+    btn.textContent = 'Gasolineras en esta zona';
+  } catch (e) { MP.say(e && e.code ? MP.errText(e) : 'No se pudo consultar las gasolineras ahora. Inténtalo en un momento.'); }
+  btn.disabled = false;
+});
+$('gasHide').addEventListener('click', () => { if (layer) { layer.remove(); layer = null; } $('gasBox').hidden = true; $('gasFind').textContent = 'Gasolineras cerca'; MP.say(''); });
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const mapEl = $('map'), sizeBtn = $('mapSize');
+const refresh = () => {
+  const m = MP.map(); if (!m) return;
+  m.invalidateSize();
+  if (document.querySelector('.pk-pin')) return;
+  const pins = [];
+  m.eachLayer(l => { if (l.getLatLng && l.options && l.options.icon && /car-pin|me-dot/.test(l.options.icon.options.html || '')) pins.push(l.getLatLng()); });
+  if (pins.length > 1) m.fitBounds(L.latLngBounds(pins), { padding: [60, 60], maxZoom: 18 });
+  else if (pins.length === 1) m.setView(pins[0], m.getZoom());
+};
+const setBig = (big, scroll) => {
+  if (mapEl.classList.contains('map-lg') === big) { if (big && scroll) mapEl.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  mapEl.classList.toggle('map-lg', big);
+  sizeBtn.classList.toggle('on', big);
+  sizeBtn.setAttribute('aria-label', big ? 'Reducir mapa' : 'Agrandar mapa');
+  setTimeout(refresh, 380);
+  if (big && scroll) setTimeout(() => mapEl.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+};
+sizeBtn.addEventListener('click', () => setBig(!mapEl.classList.contains('map-lg'), true));
+$('pkFind').addEventListener('click', () => {
+  setBig(true, true);
+  let n = 0; const wait = setInterval(() => {
+    const m = MP.map();
+    if (m && document.querySelector('.pk-pin')) { clearInterval(wait); m.invalidateSize(); if (m.getZoom() > 16) m.setZoom(16); }
+    else if (++n > 60) clearInterval(wait);
+  }, 250);
+});
+$('locate').addEventListener('click', () => setBig(true, true));
+$('park').addEventListener('click', () => setBig(false));
+$('clear').addEventListener('click', () => setBig(false));
+$('pkHide').addEventListener('click', () => setBig(false));
+$('gasFind').addEventListener('click', () => setBig(true, true));
+$('gasHide').addEventListener('click', () => setBig(false));
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const API = ['https://all.api.radio-browser.info', 'https://de1.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info'];
+const FKEY = 'miparking-radio-fav';
+const SEEDS = ['Z Rock', 'Ochenta', 'Panamericana', 'RPP', 'Radiomar'];
+let favs = []; try { favs = JSON.parse(localStorage.getItem(FKEY)) || null; } catch (e) { favs = null; }
+const saveFavs = () => { try { localStorage.setItem(FKEY, JSON.stringify(favs)); } catch (e) {} };
+const slim = x => ({ id: x.stationuuid, name: (x.name || '').trim(), url: x.url_resolved || x.url, logo: x.favicon || '', cc: x.countrycode || '', tags: (x.tags || '').split(',').slice(0, 2).join(' · ') });
+const api = async path => {
+  for (const base of API) {
+    try { const r = await fetch(base + path); if (r.ok) return await r.json(); } catch (e) { /* siguiente */ }
+  }
+  throw new Error('radio');
+};
+const playable = x => (x.url_resolved || x.url || '').startsWith('https://');
+const search = q => api('/json/stations/search?' + new URLSearchParams(Object.assign({ hidebroken: 'true', order: 'clickcount', reverse: 'true' }, q))).then(a => a.filter(playable).map(slim));
+
+let tab = 'fav', current = null, shown = [];
+const audio = $('audio');
+const render = (list, emptyMsg) => {
+  shown = list;
+  $('rList').innerHTML = list.length ? list.map((s, i) => {
+    const fav = favs && favs.some(f => f.id === s.id), on = current && current.id === s.id && !audio.paused;
+    const logo = s.logo && s.logo.startsWith('https://') ? ' style="background-image:url(\'' + esc(s.logo) + '\')"' : '';
+    return '<li><div class="rlogo"' + logo + '>' + (logo ? '' : esc(s.name.charAt(0))) + '</div><div class="rinfo"><b>' + esc(s.name) + '</b><span>' + esc(s.tags || s.cc) + '</span></div>' +
+      '<button class="rfav' + (fav ? ' on' : '') + '" data-i="' + i + '" aria-label="Favorita">' + (fav ? '★' : '☆') + '</button>' +
+      '<button class="rplay' + (on ? ' on' : '') + '" data-i="' + i + '" aria-label="' + (on ? 'Pausar' : 'Escuchar') + '"></button></li>';
+  }).join('') : '<li class="rempty">' + esc(emptyMsg) + '</li>';
+};
+const loading = t => { $('rList').innerHTML = '<li class="rempty">' + esc(t) + '</li>'; };
+
+const seedFavs = async () => {
+  loading('Preparando tus emisoras favoritas…');
+  const out = [];
+  for (const n of SEEDS) {
+    try { const r = await search({ name: n, countrycode: 'PE', limit: '3' }); if (r[0] && !out.some(o => o.id === r[0].id)) out.push(r[0]); } catch (e) {}
+  }
+  if (out.length) { favs = out; saveFavs(); }
+  return out;
+};
+const showTab = async t => {
+  tab = t;
+  document.querySelectorAll('.rtabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('rTopCtl').hidden = t === 'fav'; $('rFindCtl').hidden = t !== 'find';
+  try {
+    if (t === 'fav') {
+      if (!favs) await seedFavs();
+      render(favs || [], 'Aún no tienes favoritas. Busca una emisora y toca la estrella.');
+    } else if (t === 'top') {
+      loading('Cargando las más escuchadas del país…');
+      const cc = $('rCountry').value;
+      render(await search(cc ? { countrycode: cc, limit: '30' } : { limit: '30' }), 'No hay emisoras disponibles para este país.');
+    } else {
+      const q = $('rQuery').value.trim();
+      if (q.length < 2) return render([], 'Escribe el nombre de una emisora.');
+      loading('Buscando…');
+      const cc2 = $('rCountry').value;
+      render(await search(cc2 ? { name: q, countrycode: cc2, limit: '30' } : { name: q, limit: '30' }), 'No encontré emisoras con ese nombre.');
+    }
+  } catch (e) { loading('No se pudo conectar con el directorio de radios. Inténtalo en un momento.'); }
+};
+document.querySelectorAll('.rtabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+$('rCountry').addEventListener('change', () => showTab(tab === 'find' ? 'find' : 'top'));
+let qt = null; $('rQuery').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => showTab('find'), 500); });
+
+const setPlayer = state => {
+  $('player').hidden = !current; document.body.classList.toggle('playing', !!current);
+  if (!current) return;
+  $('pName').textContent = current.name; $('pState').textContent = state;
+  const l = $('pLogo'); const ok = current.logo && current.logo.startsWith('https://');
+  l.style.backgroundImage = ok ? 'url("' + current.logo.replace(/"/g, '') + '")' : ''; l.textContent = ok ? '' : current.name.charAt(0);
+  $('pToggle').classList.toggle('on', !audio.paused);
+  $('pToggle').setAttribute('aria-label', audio.paused ? 'Escuchar' : 'Pausar');
+};
+const play = s => {
+  current = s; audio.src = s.url; setPlayer('Conectando…');
+  audio.play().catch(() => setPlayer('Esta emisora no responde. Prueba otra.'));
+  fetch(API[0] + '/json/url/' + encodeURIComponent(s.id)).catch(() => {});
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.name, artist: 'MiParking · Radio', artwork: s.logo && s.logo.startsWith('https://') ? [{ src: s.logo, sizes: '256x256' }] : [] });
+    navigator.mediaSession.setActionHandler('play', () => audio.play());
+    navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+  }
+};
+audio.addEventListener('playing', () => { setPlayer('En directo'); render(shown, ''); });
+audio.addEventListener('pause', () => { setPlayer('En pausa'); render(shown, ''); });
+audio.addEventListener('waiting', () => setPlayer('Cargando…'));
+audio.addEventListener('error', () => { if (current) setPlayer('Esta emisora no responde. Prueba otra.'); });
+$('rList').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const s = shown[+b.dataset.i]; if (!s) return;
+  if (b.classList.contains('rplay')) {
+    if (current && current.id === s.id) { audio.paused ? audio.play() : audio.pause(); }
+    else play(s);
+  } else {
+    favs = favs || [];
+    const i = favs.findIndex(f => f.id === s.id);
+    if (i >= 0) favs.splice(i, 1); else favs.push(s);
+    saveFavs(); if (tab === 'fav') render(favs, 'Aún no tienes favoritas. Busca una emisora y toca la estrella.'); else render(shown, '');
+  }
+});
+$('pToggle').addEventListener('click', () => { if (!current) return; audio.paused ? audio.play() : audio.pause(); });
+$('pStop').addEventListener('click', () => { audio.pause(); audio.removeAttribute('src'); audio.load(); current = null; setPlayer(''); render(shown, ''); });
+showTab('fav');
+}
+</script>
+<script>
+{
+const D = {"Aparca, marca y olvídate.": "Park, tap and forget it.", "Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.": "Tap MiParking when you park and you’ll see your car on this map.", "MiParking (nuevo sitio)": "MiParking (new spot)", "Parkings cerca de aquí": "Parking near me", "Parkings en esta zona": "Parking in this area", "Gasolineras cerca": "Petrol stations near me", "Gasolineras en esta zona": "Petrol stations in this area", "Tu coche está en": "Your car is at", "Cómo llegar andando": "Walk there", "Dónde estoy yo": "Where am I", "Más opciones": "More options", "Nota · foto · zona azul": "Note · photo · parking zone", "Nota (calle, número, planta, color de zona…)": "Note (street, number, level, zone colour…)", "Ej.: zona azul, frente a la farmacia": "E.g. blue zone, opposite the pharmacy", "Hacer foto del sitio": "Take a photo of the spot", "Zona MAR, azul o verde:": "MAR, blue or green zone:", "MAR 1 h": "MAR 1 h", "Azul 2 h": "Blue 2 h", "Verde 3 h": "Green 3 h", "Quitar": "Clear", "Ya recogí el coche": "I’ve picked up the car", "Dónde aparcar": "Where to park", "De pago": "Paid", "Gratis": "Free", "Subterráneo o edificio": "Underground or multi-storey", "Subterráneo": "Underground", "Edificio": "Multi-storey", "Ocultar parkings": "Hide parking", "Ocultar gasolineras": "Hide petrol stations", "Parking subterráneo": "Underground car park", "Parking en edificio": "Multi-storey car park", "Aparcamiento": "Car park", "Gasolinera": "Petrol station", "Ir en coche": "Drive there", "Ir": "Go", "Ver": "View", "Abierto 24 h": "Open 24 h", "Abierta 24 h": "Open 24 h", "Diésel": "Diesel", "GLP": "LPG", "Autoservicio": "Self-service", "Radio": "Radio", "Favoritas": "Favourites", "Populares": "Popular", "Buscar": "Search", "Todo el mundo": "Whole world", "Perú": "Peru", "España": "Spain", "México": "Mexico", "Estados Unidos": "United States", "Nombre de la emisora": "Station name", "Escuchar": "Play", "Pausar": "Pause", "Favorita": "Favourite", "Cerrar radio": "Close radio", "País": "Country", "Conectando…": "Connecting…", "En directo": "Live", "En pausa": "Paused", "Cargando…": "Loading…", "Buscando…": "Searching…", "Esta emisora no responde. Prueba otra.": "This station isn’t responding. Try another one.", "Aún no tienes favoritas. Busca una emisora y toca la estrella.": "No favourites yet. Search for a station and tap the star.", "Escribe el nombre de una emisora.": "Type a station name.", "No encontré emisoras con ese nombre.": "No stations found with that name.", "No hay emisoras disponibles para este país.": "No stations available for this country.", "No se pudo conectar con el directorio de radios. Inténtalo en un momento.": "Couldn’t reach the radio directory. Try again in a moment.", "Preparando tus emisoras favoritas…": "Setting up your favourite stations…", "Cargando las más escuchadas del país…": "Loading the most popular stations…", "Últimos sitios": "Recent spots", "Cerca de ti": "Near you", "Los datos se guardan solo en este móvil. Para que funcione, permite el acceso a la ubicación cuando lo pida.": "Your data is stored only on this phone. Allow location access when asked so the app can work.", "Buscando tu posición…": "Finding your location…", "Guardado. ¡Ya puedes olvidarte!": "Saved. You can forget about it now!", "Siguiendo tu posición…": "Tracking your location…", "Foto guardada.": "Photo saved.", "Hecho. La próxima vez, pulsa MiParking.": "Done. Next time, tap MiParking.", "Buscando parkings cerca…": "Looking for parking nearby…", "Buscando gasolineras cerca…": "Looking for petrol stations nearby…", "El servidor de mapas está ocupado, reintentando…": "The map server is busy, retrying…", "No encontré aparcamientos en esta zona. Mueve el mapa y vuelve a buscar.": "No parking found here. Move the map and search again.", "No encontré gasolineras en esta zona.": "No petrol stations found in this area.", "No hay gasolineras en esta zona.": "No petrol stations in this area.", "No hay parkings con nombre cerca. Mira los iconos del mapa.": "No named car parks nearby. Check the icons on the map.", "No se pudo consultar los parkings ahora. Inténtalo en un momento.": "Couldn’t load parking right now. Try again in a moment.", "No se pudo consultar las gasolineras ahora. Inténtalo en un momento.": "Couldn’t load petrol stations right now. Try again in a moment.", "Has bloqueado la ubicación. Actívala en los permisos del navegador para esta página.": "Location is blocked. Turn it on in your browser’s permissions for this page.", "El GPS tarda en responder. Sal a cielo abierto y vuelve a intentarlo.": "GPS is slow to respond. Move to open sky and try again.", "No se pudo obtener la ubicación.": "Couldn’t get your location.", "Este navegador no da la ubicación.": "This browser can’t provide your location.", "No se pudo guardar (memoria llena). Prueba sin foto.": "Couldn’t save (storage full). Try without a photo.", "Buscando el nombre de la calle…": "Looking up the street name…", "No se pudo cargar el mapa. Usa \"Cómo llegar andando\".": "The map couldn’t load. Use “Walk there”.", "Agrandar mapa": "Enlarge map", "Reducir mapa": "Shrink map", "Foto del sitio donde aparcaste": "Photo of where you parked"};
+const WD = { lun: 'Mon', mar: 'Tue', 'mié': 'Wed', jue: 'Thu', vie: 'Fri', 'sáb': 'Sat', dom: 'Sun' };
+const MO = { ene: 'Jan', feb: 'Feb', mar: 'Mar', abr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', sept: 'Sep', sep: 'Sep', oct: 'Oct', nov: 'Nov', dic: 'Dec' };
+const date = t => t.replace(/^(lun|mar|mié|jue|vie|sáb|dom)\.?, (\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)\.?,? ?/, (m, w, d, mo) => WD[w] + ', ' + d + ' ' + MO[mo] + ', ');
+const RULES = [
+  [/^(\d+) aparcamientos en el mapa\. Toca una P para ver detalles\.$/, '$1 car parks on the map. Tap a P for details.'],
+  [/^(\d+) gasolineras cerca\. Toca una G para ver detalles\.$/, '$1 petrol stations nearby. Tap a G for details.'],
+  [/^Guardado, pero con poca precisión \(±(\d+) m\)\. Añade una nota o una foto\.$/, 'Saved, but with low accuracy (±$1 m). Add a note or a photo.'],
+  [/^Quedan (.+)$/, '$1 left'], [/^¡Caducado hace (.+)!$/, 'Expired $1 ago!'],
+  [/^(.+) de ti$/, '$1 from you'], [/^Precisión: ±(\d+) m$/, 'Accuracy: ±$1 m'], [/^(\d+) plazas$/, '$1 spaces'],
+  [/^Aparcado: (.+)$/, (m, x) => 'Parked: ' + date(x)],
+  [/^(lun|mar|mié|jue|vie|sáb|dom)\.?, \d/, m => date(m.input || m)]
+];
+const KEY = 'miparking-lang';
+let lang = 'es'; try { lang = localStorage.getItem(KEY) || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
+const orig = new WeakMap(), done = new WeakMap();
+const tr = t => {
+  const k = t.trim(); if (!k) return null;
+  if (D[k] != null) return t.replace(k, D[k]);
+  for (const [re, to] of RULES) { if (re.test(k)) { const out = typeof to === 'function' ? k.replace(re, (...a) => to(...a)) : k.replace(re, to); return t.replace(k, re === RULES[RULES.length - 1][0] ? date(k) : out); } }
+  return null;
+};
+const ATTR = ['placeholder', 'aria-label', 'alt'];
+const doText = n => {
+  if (lang === 'en') {
+    if (done.get(n) === n.nodeValue) return;
+    const o = n.nodeValue, x = tr(o);
+    if (x != null && x !== o) { orig.set(n, o); n.nodeValue = x; done.set(n, x); }
+  } else if (orig.has(n) && done.get(n) === n.nodeValue) { n.nodeValue = orig.get(n); orig.delete(n); done.delete(n); }
+};
+const doEl = el => {
+  for (const a of ATTR) {
+    const v = el.getAttribute && el.getAttribute(a); if (v == null) continue;
+    const ok = 'data-es-' + a;
+    if (lang === 'en') { const x = tr(v); if (x != null && x !== v) { el.setAttribute(ok, v); el.setAttribute(a, x); } }
+    else if (el.hasAttribute(ok)) { el.setAttribute(a, el.getAttribute(ok)); el.removeAttribute(ok); }
+  }
+};
+const walk = root => {
+  if (root.nodeType === 3) { if (!root.parentElement || !/^(SCRIPT|STYLE)$/.test(root.parentElement.tagName)) doText(root); return; }
+  if (root.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(root.tagName)) return;
+  doEl(root);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => n.nodeType === 1 && /^(SCRIPT|STYLE)$/.test(n.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  let n; while ((n = w.nextNode())) n.nodeType === 3 ? doText(n) : doEl(n);
+};
+let busy = false;
+new MutationObserver(ms => {
+  if (busy || lang !== 'en') return; busy = true;
+  for (const m of ms) {
+    if (m.type === 'characterData') doText(m.target);
+    else if (m.type === 'attributes') doEl(m.target);
+    else m.addedNodes.forEach(walk);
+  }
+  busy = false;
+}).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
+const apply = () => {
+  busy = true;
+  document.documentElement.lang = lang;
+  document.title = 'MiParking';
+  walk(document.body);
+  const b = document.getElementById('langBtn');
+  b.textContent = lang === 'en' ? 'ES' : 'EN';
+  b.setAttribute('aria-label', lang === 'en' ? 'Cambiar a español' : 'Change language to English');
+  busy = false;
+};
+document.getElementById('langBtn').addEventListener('click', () => {
+  lang = lang === 'en' ? 'es' : 'en';
+  try { localStorage.setItem(KEY, lang); } catch (e) {}
+  apply();
+});
+apply();
+}
+</script>
+<script>
+{
+// Enlaces desde la carta digital: ?ir=parkings abre "Dónde aparcar"; ?ir=gasolineras abre gasolineras
+try {
+  const ir = new URLSearchParams(location.search).get('ir');
+  const id = ir === 'parkings' ? 'pkFind' : ir === 'gasolineras' ? 'gasFind' : null;
+  if (id) setTimeout(() => document.getElementById(id).click(), 600);
+} catch (e) {}
+}
+</script>
+</body>
+</html>
