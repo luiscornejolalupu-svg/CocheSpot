@@ -8,7 +8,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MiParking</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F1E3D'/%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='none' stroke='%2300B3B3' stroke-width='3'/%3E%3Ctext x='31' y='45' font-family='Arial' font-weight='800' font-size='36' fill='white' text-anchor='middle'%3EP%3C/text%3E%3Ccircle cx='46' cy='18' r='5' fill='%23FF5A1F'/%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="MiParking">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -86,6 +90,8 @@ header p{margin:2px 0 0;font-size:var(--fs-label);font-weight:500;color:var(--so
 .lang{flex:none;height:42px;min-width:54px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:transparent;color:var(--text);font-weight:700;font-size:16px;letter-spacing:.04em;cursor:pointer;transition:border-color .2s}
 .lang:hover{border-color:var(--teal)}.lang:active{transform:scale(.96)}
 
+img.logo{width:44px;height:44px;border:0;background:none;border-radius:12px;display:block}
+img.logo::after{content:none}
 /* ---------- Estructura ---------- */
 main{max-width:600px;margin:0 auto;padding:var(--s4) var(--pad) var(--s8);display:grid;gap:var(--s4)}
 .card{background:var(--deep);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--s5);display:grid;gap:var(--s4);box-shadow:var(--shadow);animation:rise .28s ease}
@@ -329,7 +335,7 @@ ul.pk .ds{margin-right:2px}
 
 <header>
   <div class="hd">
-    <div class="logo" aria-hidden="true">P</div>
+    <img class="logo" src="icon.svg" alt="" width="44" height="44">
     <div style="flex:1"><h1>Mi<b>Parking</b></h1><p>Aparca, marca y olvídate.</p></div>
     <button class="lang" id="langBtn" type="button" aria-label="Change language to English">EN</button>
   </div>
@@ -935,6 +941,12 @@ try {
   const id = ir === 'parkings' ? 'pkFind' : ir === 'gasolineras' ? 'gasFind' : null;
   if (id) setTimeout(() => document.getElementById(id).click(), 600);
 } catch (e) {}
+}
+</script>
+<script>
+// App instalable y disponible sin conexión
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 </script>
 </body>
