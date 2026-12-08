@@ -1,7 +1,7 @@
 // MiParking: funciona sin conexión (por ejemplo, en un parking subterráneo).
 // La página se pide siempre primero a internet, así las actualizaciones llegan al momento;
 // si no hay red, se abre la última versión guardada.
-const CACHE = 'miparking-v1';
+const CACHE = 'miparking-v2';
 const PROPIOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg'];
 const EXTERNOS = [
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
@@ -33,6 +33,15 @@ self.addEventListener('fetch', (e) => {
       caches.open(CACHE).then((c) => c.put('./index.html', copia));
       return r;
     }).catch(() => caches.match('./index.html')));
+    return;
+  }
+
+  // Precios de gasolina: siempre los más nuevos; sin red, los últimos guardados
+  if (url.origin === location.origin && url.pathname.endsWith('/precios.json')) {
+    e.respondWith(fetch(req).then((r) => {
+      if (r.ok) { const copia = r.clone(); caches.open(CACHE).then((c) => c.put(req, copia)); }
+      return r;
+    }).catch(() => caches.match(req)));
     return;
   }
 
