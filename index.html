@@ -229,6 +229,11 @@ select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer
 @media (max-width:560px){.veh{gap:6px}.veh button{min-height:80px;font-size:12.5px}}
 
 /* ---------- Listas de resultados ---------- */
+.acts{flex:none;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+ul.pk .acts button{height:42px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--line-2);background:transparent;color:var(--text);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+ul.pk .acts button:hover{border-color:var(--teal);color:var(--white)}
+.leaflet-popup-content button.aqui{display:inline-flex;align-items:center;margin:12px 0 0 8px;height:46px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:transparent;color:var(--text);font:700 16px Inter,system-ui,sans-serif;cursor:pointer}
+
 #pkBox h2,#vehBox h2{--ic:var(--i-p-c)} #gasBox h2{--ic:var(--i-fuel-c)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs-label);color:var(--soft);margin-top:calc(var(--s2) * -1)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -373,6 +378,28 @@ ul.pk .ds{margin-right:2px}
   <button class="big" id="park">MiParking</button>
   <div class="status" id="status" role="status"></div>
 
+  <section class="card" id="vehBox" hidden>
+    <h2 id="vehTitle">Cerca de ti</h2>
+    <ul class="pk" id="vehList"></ul>
+    <div class="note">Datos de OpenStreetMap, aportados por voluntarios. Puede faltar algún sitio.</div>
+    <button class="btn" id="vehHide">Ocultar del mapa</button>
+  </section>
+
+  <section class="card" id="pkBox" hidden>
+    <h2>Dónde aparcar</h2>
+    <div class="legend"><span><i></i>De pago</span><span><i class="free"></i>Gratis</span><span><i class="under"></i>Subterráneo o edificio</span></div>
+    <ul class="pk" id="pkList"></ul>
+    <button class="btn" id="pkHide">Ocultar parkings</button>
+  </section>
+
+  <section class="card" id="gasBox" hidden>
+    <h2>Gasolineras cerca</h2>
+    <div class="fuelsel" id="fuelSel" hidden><button type="button" data-fuel="g95">Gasolina 95</button><button type="button" data-fuel="diesel">Diésel</button><button type="button" data-fuel="g98">Gasolina 98</button></div>
+    <ul class="pk" id="gasList"></ul>
+    <p class="pfecha" id="gasFecha" hidden></p>
+    <button class="btn" id="gasHide">Ocultar gasolineras</button>
+  </section>
+
   <section class="card" id="spot" hidden>
     <h2>Tu coche está en</h2>
     <div class="addr" id="addr">—</div>
@@ -410,28 +437,6 @@ ul.pk .ds{margin-right:2px}
     <div class="find"><button class="pk-btn" id="pkFind">Parkings cerca de aquí</button><button class="pk-btn gas" id="gasFind">Gasolineras cerca</button></div>
     <div class="veh-t">Más servicios</div>
     <div class="veh" id="vehSel"><button type="button" data-v="truck"><span>🚛</span>Camiones</button><button type="button" data-v="twash"><span>🚿</span>Lavado de camiones</button><button type="button" data-v="camper"><span>🚐</span>Caravanas</button><button type="button" data-v="bike"><span>🚲</span>Bicis</button><button type="button" data-v="moto"><span>🛵</span>Motos</button><button type="button" data-v="ev"><span>⚡</span>Carga eléctrica</button><button type="button" data-v="wash"><span>🧽</span>Lavado de coches</button></div>
-  </section>
-
-  <section class="card" id="pkBox" hidden>
-    <h2>Dónde aparcar</h2>
-    <div class="legend"><span><i></i>De pago</span><span><i class="free"></i>Gratis</span><span><i class="under"></i>Subterráneo o edificio</span></div>
-    <ul class="pk" id="pkList"></ul>
-    <button class="btn" id="pkHide">Ocultar parkings</button>
-  </section>
-
-  <section class="card" id="vehBox" hidden>
-    <h2 id="vehTitle">Cerca de ti</h2>
-    <ul class="pk" id="vehList"></ul>
-    <div class="note">Datos de OpenStreetMap, aportados por voluntarios. Puede faltar algún sitio.</div>
-    <button class="btn" id="vehHide">Ocultar del mapa</button>
-  </section>
-
-  <section class="card" id="gasBox" hidden>
-    <h2>Gasolineras cerca</h2>
-    <div class="fuelsel" id="fuelSel" hidden><button type="button" data-fuel="g95">Gasolina 95</button><button type="button" data-fuel="diesel">Diésel</button><button type="button" data-fuel="g98">Gasolina 98</button></div>
-    <ul class="pk" id="gasList"></ul>
-    <p class="pfecha" id="gasFecha" hidden></p>
-    <button class="btn" id="gasHide">Ocultar gasolineras</button>
   </section>
 
   <section class="card" id="radioBox">
@@ -698,13 +703,13 @@ $('pkHide').addEventListener('click', () => { if (layer) { layer.remove(); layer
 const $ = id => document.getElementById(id);
 const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const CAT = {
-  truck:  { t: 'Parkings para camiones', ic: '🚛', c: '#E0592A', r: 20000, mode: 'driving', q: p => 'nwr["amenity"="parking"]["hgv"~"^(yes|designated)$"]' + p + ';nwr["parking"="truck"]' + p + ';', fb: 'Parking de camiones' },
-  camper: { t: 'Caravanas y autocaravanas', ic: '🚐', c: '#14A15A', r: 25000, mode: 'driving', q: p => 'nwr["tourism"="caravan_site"]' + p + ';nwr["amenity"="parking"]["motorhome"~"^(yes|designated)$"]' + p + ';nwr["tourism"="camp_site"]["caravans"="yes"]' + p + ';nwr["amenity"="sanitary_dump_station"]' + p + ';', fb: 'Área de autocaravanas' },
-  bike:   { t: 'Aparcabicis y bici compartida', ic: '🚲', c: '#0FA3A3', r: 800, mode: 'walking', q: p => 'nwr["amenity"="bicycle_parking"]' + p + ';nwr["amenity"="bicycle_rental"]' + p + ';', fb: 'Aparcabicis' },
-  moto:   { t: 'Parkings de motos', ic: '🛵', c: '#6A4BD0', r: 1500, mode: 'driving', q: p => 'nwr["amenity"="motorcycle_parking"]' + p + ';nwr["amenity"="parking"]["motorcycle"="designated"]' + p + ';', fb: 'Parking de motos' },
+  truck:  { park: 1, t: 'Parkings para camiones', ic: '🚛', c: '#E0592A', r: 20000, mode: 'driving', q: p => 'nwr["amenity"="parking"]["hgv"~"^(yes|designated)$"]' + p + ';nwr["parking"="truck"]' + p + ';', fb: 'Parking de camiones' },
+  camper: { park: 1, t: 'Caravanas y autocaravanas', ic: '🚐', c: '#14A15A', r: 25000, mode: 'driving', q: p => 'nwr["tourism"="caravan_site"]' + p + ';nwr["amenity"="parking"]["motorhome"~"^(yes|designated)$"]' + p + ';nwr["tourism"="camp_site"]["caravans"="yes"]' + p + ';nwr["amenity"="sanitary_dump_station"]' + p + ';', fb: 'Área de autocaravanas' },
+  bike:   { park: 1, t: 'Aparcabicis y bici compartida', ic: '🚲', c: '#0FA3A3', r: 800, mode: 'walking', q: p => 'nwr["amenity"="bicycle_parking"]' + p + ';nwr["amenity"="bicycle_rental"]' + p + ';', fb: 'Aparcabicis' },
+  moto:   { park: 1, t: 'Parkings de motos', ic: '🛵', c: '#6A4BD0', r: 1500, mode: 'driving', q: p => 'nwr["amenity"="motorcycle_parking"]' + p + ';nwr["amenity"="parking"]["motorcycle"="designated"]' + p + ';', fb: 'Parking de motos' },
   twash:  { t: 'Lavado de camiones', ic: '🚿', c: '#E0592A', r: 30000, mode: 'driving', q: p => 'nwr["amenity"="car_wash"]["hgv"~"^(yes|designated)$"]' + p + ';nwr["amenity"="truck_wash"]' + p + ';nwr["car_wash"="truck"]' + p + ';', fb: 'Lavado de camiones' },
   wash:   { t: 'Lavado de coches', ic: '🧽', c: '#00A6D6', r: 5000, mode: 'driving', q: p => 'nwr["amenity"="car_wash"]' + p + ';', fb: 'Lavado de coches' },
-  ev:     { t: 'Puntos de carga eléctrica', ic: '⚡', c: '#2E6BD6', r: 4000, mode: 'driving', q: p => 'nwr["amenity"="charging_station"]' + p + ';', fb: 'Punto de carga' }
+  ev:     { park: 1, t: 'Puntos de carga eléctrica', ic: '⚡', c: '#2E6BD6', r: 4000, mode: 'driving', q: p => 'nwr["amenity"="charging_station"]' + p + ';', fb: 'Punto de carga' }
 };
 let layer = null, actual = null;
 const goUrl = (lat, lon, mode) => 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lon + '&travelmode=' + mode;
@@ -779,15 +784,15 @@ botones().forEach(b => b.addEventListener('click', async () => {
     const C = CAT[k];
     list.forEach(x => {
       L.marker([x.lat, x.lon], { icon: L.divIcon({ className: '', html: '<div class="vh-pin" style="--c:' + C.c + '">' + C.ic + '</div>', iconSize: [32, 32], iconAnchor: [16, 16] }) })
-        .bindPopup('<b>' + MP.esc(nombre(x.t, k)) + '</b>' + etiquetas(x.t, k) + '<a class="go" href="' + goUrl(x.lat, x.lon, C.mode) + '" target="_blank" rel="noopener">Cómo llegar</a>')
+        .bindPopup('<b>' + MP.esc(nombre(x.t, k)) + '</b>' + etiquetas(x.t, k) + '<a class="go" href="' + goUrl(x.lat, x.lon, C.mode) + '" target="_blank" rel="noopener">Cómo llegar</a>' + (C.park ? '<button type="button" class="aqui" data-n="' + MP.esc(nombre(x.t, k)) + '">Aparcar aquí</button>' : ''))
         .addTo(layer);
     });
     $('vehTitle').textContent = C.t;
-    $('vehList').innerHTML = list.length ? list.slice(0, 8).map(x => '<li><div><div class="nm">' + MP.esc(nombre(x.t, k)) + '</div><div class="ds">' + MP.fmtDist(x.d) + '</div>' + etiquetas(x.t, k) + '</div><a href="' + goUrl(x.lat, x.lon, C.mode) + '" target="_blank" rel="noopener">Ir</a></li>').join('') : '<li>No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.</li>';
+    $('vehList').innerHTML = list.length ? list.slice(0, 8).map(x => '<li><div><div class="nm">' + MP.esc(nombre(x.t, k)) + '</div><div class="ds">' + MP.fmtDist(x.d) + '</div>' + etiquetas(x.t, k) + '</div><div class="acts"><a href="' + goUrl(x.lat, x.lon, C.mode) + '" target="_blank" rel="noopener">Cómo llegar</a>' + (C.park ? '<button type="button" class="aqui" data-n="' + MP.esc(nombre(x.t, k)) + '">Aparcar aquí</button>' : '') + '</div></li>').join('') : '<li>No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.</li>';
     $('vehBox').hidden = false;
-    MP.say(list.length ? list.length + ' sitios en el mapa. Toca un icono para ver detalles.' : 'No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.');
+    MP.say(list.length ? (list.length === 1 ? '1 sitio en el mapa. Toca el icono para ver detalles.' : list.length + ' sitios en el mapa. Toca un icono para ver detalles.') : 'No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.');
     if (list.length) { const g = L.featureGroup(layer.getLayers().slice(0, 12)); try { m.fitBounds(g.getBounds().pad(0.25), { maxZoom: 16 }); } catch (e) {} }
-    document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (e) {
     b.classList.remove('on');
     MP.say(e && e.code ? MP.errText(e) : 'No se pudo consultar ahora. Inténtalo en un momento.');
@@ -795,6 +800,19 @@ botones().forEach(b => b.addEventListener('click', async () => {
   botones().forEach(x => x.disabled = false);
 }));
 $('vehHide').addEventListener('click', () => { ocultar(); MP.say(''); });
+const aparcarAqui = async n => {
+  const p = $('park'); if (p.disabled) return;
+  if (MP.map()) MP.map().closePopup();
+  p.click();
+  for (let i = 0; i < 80 && !p.disabled; i++) await new Promise(r => setTimeout(r, 50));
+  while (p.disabled) await new Promise(r => setTimeout(r, 150));
+  if ($('spot').hidden) return;
+  const nota = $('note'); nota.value = n; nota.dispatchEvent(new Event('input'));
+  if (layer) { layer.remove(); layer = null; } actual = null; $('vehBox').hidden = true; botones().forEach(b => b.classList.remove('on'));
+  $('spot').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button.aqui'); if (b) aparcarAqui(b.dataset.n || ''); });
+
 }
 </script>
 <script>
@@ -1066,7 +1084,7 @@ showTab('fav');
 </script>
 <script>
 {
-const D = {"Aparca, marca y olvídate.": "Park, tap and forget it.", "Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.": "Tap MiParking when you park and you’ll see your car on this map.", "MiParking (nuevo sitio)": "MiParking (new spot)", "Parkings cerca de aquí": "Parking near me", "Parkings en esta zona": "Parking in this area", "Gasolineras cerca": "Petrol stations near me", "Gasolineras en esta zona": "Petrol stations in this area", "Tu coche está en": "Your car is at", "Cómo llegar andando": "Walk there", "Dónde estoy yo": "Where am I", "Más opciones": "More options", "Nota · foto · zona azul": "Note · photo · parking zone", "Nota (calle, número, planta, color de zona…)": "Note (street, number, level, zone colour…)", "Ej.: zona azul, frente a la farmacia": "E.g. blue zone, opposite the pharmacy", "Hacer foto del sitio": "Take a photo of the spot", "Zona MAR, azul o verde:": "MAR, blue or green zone:", "MAR 1 h": "MAR 1 h", "Azul 2 h": "Blue 2 h", "Verde 3 h": "Green 3 h", "Quitar": "Clear", "Ya recogí el coche": "I’ve picked up the car", "Dónde aparcar": "Where to park", "De pago": "Paid", "Gratis": "Free", "Subterráneo o edificio": "Underground or multi-storey", "Subterráneo": "Underground", "Edificio": "Multi-storey", "Ocultar parkings": "Hide parking", "Ocultar gasolineras": "Hide petrol stations", "Parking subterráneo": "Underground car park", "Parking en edificio": "Multi-storey car park", "Aparcamiento": "Car park", "Gasolinera": "Petrol station", "Ir en coche": "Drive there", "Ir": "Go", "Ver": "View", "Abierto 24 h": "Open 24 h", "Abierta 24 h": "Open 24 h", "Diésel": "Diesel", "Gasolina 95": "Petrol 95", "Gasolina 98": "Petrol 98", "Más barata": "Cheapest", "€/litro": "€/litre", "GLP": "LPG", "Autoservicio": "Self-service", "Radio": "Radio", "Favoritas": "Favourites", "Populares": "Popular", "Buscar": "Search", "Todo el mundo": "Whole world", "Perú": "Peru", "España": "Spain", "México": "Mexico", "Estados Unidos": "United States", "Nombre de la emisora": "Station name", "Escuchar": "Play", "Pausar": "Pause", "Favorita": "Favourite", "Cerrar radio": "Close radio", "País": "Country", "Conectando…": "Connecting…", "En directo": "Live", "En pausa": "Paused", "Cargando…": "Loading…", "Buscando…": "Searching…", "Esta emisora no responde. Prueba otra.": "This station isn’t responding. Try another one.", "Aún no tienes favoritas. Busca una emisora y toca la estrella.": "No favourites yet. Search for a station and tap the star.", "Escribe el nombre de una emisora.": "Type a station name.", "No encontré emisoras con ese nombre.": "No stations found with that name.", "No hay emisoras disponibles para este país.": "No stations available for this country.", "No se pudo conectar con el directorio de radios. Inténtalo en un momento.": "Couldn’t reach the radio directory. Try again in a moment.", "Preparando tus emisoras favoritas…": "Setting up your favourite stations…", "Cargando las más escuchadas del país…": "Loading the most popular stations…", "Últimos sitios": "Recent spots", "Cerca de ti": "Near you", "Los datos se guardan solo en este móvil. Para que funcione, permite el acceso a la ubicación cuando lo pida.": "Your data is stored only on this phone. Allow location access when asked so the app can work.", "Buscando tu posición…": "Finding your location…", "Guardado. ¡Ya puedes olvidarte!": "Saved. You can forget about it now!", "Siguiendo tu posición…": "Tracking your location…", "Foto guardada.": "Photo saved.", "Hecho. La próxima vez, pulsa MiParking.": "Done. Next time, tap MiParking.", "Buscando parkings cerca…": "Looking for parking nearby…", "Buscando gasolineras cerca…": "Looking for petrol stations nearby…", "El servidor de mapas está ocupado, reintentando…": "The map server is busy, retrying…", "No encontré aparcamientos en esta zona. Mueve el mapa y vuelve a buscar.": "No parking found here. Move the map and search again.", "No encontré gasolineras en esta zona.": "No petrol stations found in this area.", "No hay gasolineras en esta zona.": "No petrol stations in this area.", "No hay parkings con nombre cerca. Mira los iconos del mapa.": "No named car parks nearby. Check the icons on the map.", "No se pudo consultar los parkings ahora. Inténtalo en un momento.": "Couldn’t load parking right now. Try again in a moment.", "No se pudo consultar las gasolineras ahora. Inténtalo en un momento.": "Couldn’t load petrol stations right now. Try again in a moment.", "Has bloqueado la ubicación. Actívala en los permisos del navegador para esta página.": "Location is blocked. Turn it on in your browser’s permissions for this page.", "El GPS tarda en responder. Sal a cielo abierto y vuelve a intentarlo.": "GPS is slow to respond. Move to open sky and try again.", "No se pudo obtener la ubicación.": "Couldn’t get your location.", "Este navegador no da la ubicación.": "This browser can’t provide your location.", "No se pudo guardar (memoria llena). Prueba sin foto.": "Couldn’t save (storage full). Try without a photo.", "Buscando el nombre de la calle…": "Looking up the street name…", "No se pudo cargar el mapa. Usa \"Cómo llegar andando\".": "The map couldn’t load. Use “Walk there”.", "Agrandar mapa": "Enlarge map", "Reducir mapa": "Shrink map", "Foto del sitio donde aparcaste": "Photo of where you parked", "Más servicios": "More services", "Camiones": "Trucks", "Caravanas": "Campers", "Bicis": "Bikes", "Motos": "Motorbikes", "Carga eléctrica": "EV charging", "Parkings para camiones": "Truck parking", "Caravanas y autocaravanas": "Caravans and motorhomes", "Aparcabicis y bici compartida": "Bike racks and bike share", "Parkings de motos": "Motorbike parking", "Puntos de carga eléctrica": "EV charging points", "Parking de camiones": "Truck parking", "Área de autocaravanas": "Motorhome area", "Aparcabicis": "Bike rack", "Parking de motos": "Motorbike parking", "Punto de carga": "Charging point", "Lavado de coches": "Car wash", "Lavado de camiones": "Truck wash", "Apto para camiones": "Suitable for trucks", "Con personal": "Staffed", "Túnel automático": "Automatic tunnel", "Bici compartida": "Bike share", "Vaciado de aguas": "Waste water dump", "Camping": "Campsite", "Cubierto": "Covered", "Cómo llegar": "Get directions", "Buscando cerca…": "Searching nearby…", "Ocultar del mapa": "Hide from map", "No se pudo consultar ahora. Inténtalo en un momento.": "Couldn’t load results right now. Try again in a moment.", "No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.": "Nothing found in this area. Move the map and search again.", "Datos de OpenStreetMap, aportados por voluntarios. Puede faltar algún sitio.": "Data from OpenStreetMap, added by volunteers. Some places may be missing."};
+const D = {"Aparca, marca y olvídate.": "Park, tap and forget it.", "Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.": "Tap MiParking when you park and you’ll see your car on this map.", "MiParking (nuevo sitio)": "MiParking (new spot)", "Parkings cerca de aquí": "Parking near me", "Parkings en esta zona": "Parking in this area", "Gasolineras cerca": "Petrol stations near me", "Gasolineras en esta zona": "Petrol stations in this area", "Tu coche está en": "Your car is at", "Cómo llegar andando": "Walk there", "Dónde estoy yo": "Where am I", "Más opciones": "More options", "Nota · foto · zona azul": "Note · photo · parking zone", "Nota (calle, número, planta, color de zona…)": "Note (street, number, level, zone colour…)", "Ej.: zona azul, frente a la farmacia": "E.g. blue zone, opposite the pharmacy", "Hacer foto del sitio": "Take a photo of the spot", "Zona MAR, azul o verde:": "MAR, blue or green zone:", "MAR 1 h": "MAR 1 h", "Azul 2 h": "Blue 2 h", "Verde 3 h": "Green 3 h", "Quitar": "Clear", "Ya recogí el coche": "I’ve picked up the car", "Dónde aparcar": "Where to park", "De pago": "Paid", "Gratis": "Free", "Subterráneo o edificio": "Underground or multi-storey", "Subterráneo": "Underground", "Edificio": "Multi-storey", "Ocultar parkings": "Hide parking", "Ocultar gasolineras": "Hide petrol stations", "Parking subterráneo": "Underground car park", "Parking en edificio": "Multi-storey car park", "Aparcamiento": "Car park", "Gasolinera": "Petrol station", "Ir en coche": "Drive there", "Ir": "Go", "Ver": "View", "Abierto 24 h": "Open 24 h", "Abierta 24 h": "Open 24 h", "Diésel": "Diesel", "Gasolina 95": "Petrol 95", "Gasolina 98": "Petrol 98", "Más barata": "Cheapest", "€/litro": "€/litre", "GLP": "LPG", "Autoservicio": "Self-service", "Radio": "Radio", "Favoritas": "Favourites", "Populares": "Popular", "Buscar": "Search", "Todo el mundo": "Whole world", "Perú": "Peru", "España": "Spain", "México": "Mexico", "Estados Unidos": "United States", "Nombre de la emisora": "Station name", "Escuchar": "Play", "Pausar": "Pause", "Favorita": "Favourite", "Cerrar radio": "Close radio", "País": "Country", "Conectando…": "Connecting…", "En directo": "Live", "En pausa": "Paused", "Cargando…": "Loading…", "Buscando…": "Searching…", "Esta emisora no responde. Prueba otra.": "This station isn’t responding. Try another one.", "Aún no tienes favoritas. Busca una emisora y toca la estrella.": "No favourites yet. Search for a station and tap the star.", "Escribe el nombre de una emisora.": "Type a station name.", "No encontré emisoras con ese nombre.": "No stations found with that name.", "No hay emisoras disponibles para este país.": "No stations available for this country.", "No se pudo conectar con el directorio de radios. Inténtalo en un momento.": "Couldn’t reach the radio directory. Try again in a moment.", "Preparando tus emisoras favoritas…": "Setting up your favourite stations…", "Cargando las más escuchadas del país…": "Loading the most popular stations…", "Últimos sitios": "Recent spots", "Cerca de ti": "Near you", "Los datos se guardan solo en este móvil. Para que funcione, permite el acceso a la ubicación cuando lo pida.": "Your data is stored only on this phone. Allow location access when asked so the app can work.", "Buscando tu posición…": "Finding your location…", "Guardado. ¡Ya puedes olvidarte!": "Saved. You can forget about it now!", "Siguiendo tu posición…": "Tracking your location…", "Foto guardada.": "Photo saved.", "Hecho. La próxima vez, pulsa MiParking.": "Done. Next time, tap MiParking.", "Buscando parkings cerca…": "Looking for parking nearby…", "Buscando gasolineras cerca…": "Looking for petrol stations nearby…", "El servidor de mapas está ocupado, reintentando…": "The map server is busy, retrying…", "No encontré aparcamientos en esta zona. Mueve el mapa y vuelve a buscar.": "No parking found here. Move the map and search again.", "No encontré gasolineras en esta zona.": "No petrol stations found in this area.", "No hay gasolineras en esta zona.": "No petrol stations in this area.", "No hay parkings con nombre cerca. Mira los iconos del mapa.": "No named car parks nearby. Check the icons on the map.", "No se pudo consultar los parkings ahora. Inténtalo en un momento.": "Couldn’t load parking right now. Try again in a moment.", "No se pudo consultar las gasolineras ahora. Inténtalo en un momento.": "Couldn’t load petrol stations right now. Try again in a moment.", "Has bloqueado la ubicación. Actívala en los permisos del navegador para esta página.": "Location is blocked. Turn it on in your browser’s permissions for this page.", "El GPS tarda en responder. Sal a cielo abierto y vuelve a intentarlo.": "GPS is slow to respond. Move to open sky and try again.", "No se pudo obtener la ubicación.": "Couldn’t get your location.", "Este navegador no da la ubicación.": "This browser can’t provide your location.", "No se pudo guardar (memoria llena). Prueba sin foto.": "Couldn’t save (storage full). Try without a photo.", "Buscando el nombre de la calle…": "Looking up the street name…", "No se pudo cargar el mapa. Usa \"Cómo llegar andando\".": "The map couldn’t load. Use “Walk there”.", "Agrandar mapa": "Enlarge map", "Reducir mapa": "Shrink map", "Foto del sitio donde aparcaste": "Photo of where you parked", "Más servicios": "More services", "Camiones": "Trucks", "Caravanas": "Campers", "Bicis": "Bikes", "Motos": "Motorbikes", "Carga eléctrica": "EV charging", "Parkings para camiones": "Truck parking", "Caravanas y autocaravanas": "Caravans and motorhomes", "Aparcabicis y bici compartida": "Bike racks and bike share", "Parkings de motos": "Motorbike parking", "Puntos de carga eléctrica": "EV charging points", "Parking de camiones": "Truck parking", "Área de autocaravanas": "Motorhome area", "Aparcabicis": "Bike rack", "Parking de motos": "Motorbike parking", "Punto de carga": "Charging point", "Lavado de coches": "Car wash", "Lavado de camiones": "Truck wash", "Apto para camiones": "Suitable for trucks", "Con personal": "Staffed", "Túnel automático": "Automatic tunnel", "Bici compartida": "Bike share", "Vaciado de aguas": "Waste water dump", "Camping": "Campsite", "Cubierto": "Covered", "Cómo llegar": "Get directions", "Aparcar aquí": "Park here", "1 sitio en el mapa. Toca el icono para ver detalles.": "1 place on the map. Tap the icon for details.", "Buscando cerca…": "Searching nearby…", "Ocultar del mapa": "Hide from map", "No se pudo consultar ahora. Inténtalo en un momento.": "Couldn’t load results right now. Try again in a moment.", "No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.": "Nothing found in this area. Move the map and search again.", "Datos de OpenStreetMap, aportados por voluntarios. Puede faltar algún sitio.": "Data from OpenStreetMap, added by volunteers. Some places may be missing."};
 const WD = { lun: 'Mon', mar: 'Tue', 'mié': 'Wed', jue: 'Thu', vie: 'Fri', 'sáb': 'Sat', dom: 'Sun' };
 const MO = { ene: 'Jan', feb: 'Feb', mar: 'Mar', abr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', sept: 'Sep', sep: 'Sep', oct: 'Oct', nov: 'Nov', dic: 'Dec' };
 const date = t => t.replace(/^(lun|mar|mié|jue|vie|sáb|dom)\.?, (\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)\.?,? ?/, (m, w, d, mo) => WD[w] + ', ' + d + ' ' + MO[mo] + ', ');
