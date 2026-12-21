@@ -760,7 +760,7 @@ const consulta = async (k, lat, lon) => {
   throw new Error('sin servidor');
 };
 const botones = () => document.querySelectorAll('#vehSel button');
-const ocultar = () => { if (layer) { layer.remove(); layer = null; } actual = null; $('vehBox').hidden = true; botones().forEach(b => b.classList.remove('on')); };
+const ocultar = () => { if (layer) { layer.remove(); layer = null; } actual = null; $('vehBox').hidden = true; $('park').hidden = false; botones().forEach(b => b.classList.remove('on')); };
 botones().forEach(b => b.addEventListener('click', async () => {
   const k = b.dataset.v;
   if (actual === k && !$('vehBox').hidden) { ocultar(); MP.say(''); return; }
@@ -789,12 +789,12 @@ botones().forEach(b => b.addEventListener('click', async () => {
     });
     $('vehTitle').textContent = C.t;
     $('vehList').innerHTML = list.length ? list.slice(0, 8).map(x => '<li><div><div class="nm">' + MP.esc(nombre(x.t, k)) + '</div><div class="ds">' + MP.fmtDist(x.d) + '</div>' + etiquetas(x.t, k) + '</div><div class="acts"><a href="' + goUrl(x.lat, x.lon, C.mode) + '" target="_blank" rel="noopener">Cómo llegar</a>' + (C.park ? '<button type="button" class="aqui" data-n="' + MP.esc(nombre(x.t, k)) + '">Aparcar aquí</button>' : '') + '</div></li>').join('') : '<li>No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.</li>';
-    $('vehBox').hidden = false;
+    $('vehBox').hidden = false; $('park').hidden = true;
     MP.say(list.length ? (list.length === 1 ? '1 sitio en el mapa. Toca el icono para ver detalles.' : list.length + ' sitios en el mapa. Toca un icono para ver detalles.') : 'No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.');
     if (list.length) { const g = L.featureGroup(layer.getLayers().slice(0, 12)); try { m.fitBounds(g.getBounds().pad(0.25), { maxZoom: 16 }); } catch (e) {} }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (e) {
-    b.classList.remove('on');
+    b.classList.remove('on'); if ($('vehBox').hidden) $('park').hidden = false;
     MP.say(e && e.code ? MP.errText(e) : 'No se pudo consultar ahora. Inténtalo en un momento.');
   }
   botones().forEach(x => x.disabled = false);
@@ -808,7 +808,7 @@ const aparcarAqui = async n => {
   while (p.disabled) await new Promise(r => setTimeout(r, 150));
   if ($('spot').hidden) return;
   const nota = $('note'); nota.value = n; nota.dispatchEvent(new Event('input'));
-  if (layer) { layer.remove(); layer = null; } actual = null; $('vehBox').hidden = true; botones().forEach(b => b.classList.remove('on'));
+  if (layer) { layer.remove(); layer = null; } actual = null; $('vehBox').hidden = true; $('park').hidden = false; botones().forEach(b => b.classList.remove('on'));
   $('spot').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button.aqui'); if (b) aparcarAqui(b.dataset.n || ''); });
