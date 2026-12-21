@@ -754,7 +754,7 @@ const etiquetas = (t, k) => {
 };
 const consulta = async (k, lat, lon) => {
   const p = '(around:' + radio(k) + ',' + lat.toFixed(5) + ',' + lon.toFixed(5) + ')';
-  const q = '[out:json][timeout:45];(' + CAT[k].q(p) + ');out center tags 400;';
+  const q = '[out:json][timeout:45];(' + CAT[k].q(p) + ');out center tags 800;';
   for (let round = 0; round < 2; round++) {
     for (const url of SERVERS) {
       const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
