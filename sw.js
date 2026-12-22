@@ -1,7 +1,7 @@
 // MiParking: funciona sin conexión (por ejemplo, en un parking subterráneo).
 // La página se pide siempre primero a internet, así las actualizaciones llegan al momento;
 // si no hay red, se abre la última versión guardada.
-const CACHE = 'miparking-v3';
+const CACHE = 'miparking-v4';
 const PROPIOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg'];
 const EXTERNOS = [
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css',
@@ -27,6 +27,9 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
 
   // La app: primero internet, si no hay, la copia guardada
+  // La versión de prueba (/beta/) no se guarda ni sustituye a la app
+  if (url.pathname.includes('/beta/')) return;
+
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((r) => {
       const copia = r.clone();
