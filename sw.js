@@ -26,10 +26,10 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // La app: primero internet, si no hay, la copia guardada
   // La versión de prueba (/beta/) no se guarda ni sustituye a la app
   if (url.pathname.includes('/beta/')) return;
 
+  // La app: primero internet, si no hay, la copia guardada
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((r) => {
       const copia = r.clone();
