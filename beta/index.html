@@ -490,6 +490,90 @@ ul.help b{color:var(--white)}
 @media (max-width:759px){
   #map.map-lg{height:calc(100dvh - 84px - var(--nav-h) - 24px)}
 }
+/* =========== Ajuste visual según la propuesta aprobada =========== */
+:root{--g-pk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 20V4h5.5a4.5 4.5 0 0 1 0 9H8'/%3E%3C/svg%3E");--g-gas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M6.5 8h6'/%3E%3Cpath d='M15 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9l-3-3'/%3E%3C/svg%3E");--g-truck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7h12v9H2zM14 10h4l3 3v3h-7z'/%3E%3Ccircle cx='6' cy='18' r='2'/%3E%3Ccircle cx='17' cy='18' r='2'/%3E%3C/svg%3E");--g-wash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 17v2M19 17v2M3 17h18v-4l-2-4H5l-2 4z'/%3E%3Cpath d='M8 5.5v.5M12 4v.5M16 5.5v.5'/%3E%3Ccircle cx='7.5' cy='14' r='.8'/%3E%3Ccircle cx='16.5' cy='14' r='.8'/%3E%3C/svg%3E");--g-bike:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5.5' cy='16' r='3.5'/%3E%3Ccircle cx='18.5' cy='16' r='3.5'/%3E%3Cpath d='M5.5 16l4-7h5l4 7M9.5 9L8 6H6M14.5 9l-2 7h-7M15 6h2.5'/%3E%3C/svg%3E");--g-ev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 2L4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E");--g-radio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='12' rx='2'/%3E%3Cpath d='M7 8l10-5'/%3E%3Ccircle cx='15.5' cy='14' r='2.5'/%3E%3Cpath d='M6.5 12.5h4M6.5 15.5h4'/%3E%3C/svg%3E");--g-car:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 16v3M19 16v3M3 16h18v-4l-2-5H5l-2 5z'/%3E%3Ccircle cx='7.5' cy='13' r='1'/%3E%3Ccircle cx='16.5' cy='13' r='1'/%3E%3C/svg%3E");
+--l-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1.5'/%3E%3C/svg%3E");--l-gear:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1'/%3E%3C/svg%3E");--l-fuel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M6.5 8h6'/%3E%3Cpath d='M15 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9l-3-3'/%3E%3C/svg%3E");--l-hist:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.5' r='2.5'/%3E%3C/svg%3E");--r-star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z'/%3E%3C/svg%3E");--r-globe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'/%3E%3C/svg%3E");--r-note:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6.5' cy='18' r='2.5'/%3E%3Ccircle cx='17.5' cy='16' r='2.5'/%3E%3C/svg%3E");--r-clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E")}
+.tile{flex:none;position:relative;display:block;width:44px;height:44px;border-radius:12px;background:var(--tc);box-shadow:inset 0 1px 0 rgb(255 255 255/.25),0 4px 12px rgb(0 0 0/.3)}
+.tile::after{content:"";position:absolute;inset:10px;background:var(--tg,#fff);-webkit-mask:var(--g) center/contain no-repeat;mask:var(--g) center/contain no-repeat}
+.tile.t-pk{--tc:linear-gradient(160deg,#3B82F6,#1D4ED8);--g:var(--g-pk)}
+.tile.t-gas{--tc:linear-gradient(160deg,#FB923C,#EA580C);--g:var(--g-gas)}
+.tile.t-truck{--tc:linear-gradient(160deg,#8B5CF6,#6D28D9);--g:var(--g-truck)}
+.tile.t-wash{--tc:linear-gradient(160deg,#38BDF8,#0284C7);--g:var(--g-wash)}
+.tile.t-bike{--tc:linear-gradient(160deg,#4ADE80,#16A34A);--g:var(--g-bike)}
+.tile.t-ev{--tc:linear-gradient(160deg,#FDE047,#EAB308);--g:var(--g-ev);--tg:#3B2A00}
+.tile.t-radio{--tc:linear-gradient(160deg,#8B5CF6,#5B21B6);--g:var(--g-radio)}
+.tile.t-car{--tc:linear-gradient(160deg,#14B8A6,#0F766E);--g:var(--g-car);width:52px;height:52px;border-radius:14px}
+.tile.t-car::after{inset:12px}
+/* Inicio */
+.sec-t{text-transform:none;letter-spacing:0;font-size:17px;color:var(--white);display:flex;align-items:center;gap:8px}
+.sec-t.i-grid::before{content:"";width:20px;height:20px;background:var(--teal-ink);-webkit-mask:var(--l-grid) center/contain no-repeat;mask:var(--l-grid) center/contain no-repeat}
+.svc{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:359px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.svc-c{justify-items:center;text-align:center;padding:14px 6px 12px;row-gap:4px;background:linear-gradient(180deg,var(--deep-2),var(--deep))}
+.svc-c .tile{margin-bottom:6px}
+.svc-c b{font-size:14px}.svc-c small{font-size:12px}
+.car-row{display:flex;align-items:center;gap:14px;width:100%;padding:0;border:0;background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.car-tx{flex:1;min-width:0;display:grid;gap:2px}
+.car-k{font-size:13.5px;color:var(--teal-ink);font-weight:600}
+.car-row .addr{display:block;font-size:19px;font-weight:700;color:var(--white);line-height:1.25;margin:0}
+.car-row .car-chev{flex:none;width:20px;height:20px;background:var(--soft);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:transform .2s}
+.car-row[aria-expanded="true"] .chev{transform:rotate(90deg)}
+#noCar.card{padding:16px;border:1px solid rgb(0 213 208/.45);background:linear-gradient(120deg,var(--deep) 0%,#0E4A5C 100%)}
+#noCar b{font-size:19px;color:var(--white)}#noCar small{font-size:14px;color:var(--soft);line-height:1.35}
+#spot{border:1px solid rgb(0 213 208/.45)}
+#spot .row{margin-top:14px}
+.car-more{display:grid;gap:10px;margin-top:12px}
+#spot > #clear{margin-top:10px}
+.radio-card .tile{width:48px;height:48px}
+/* Filtros en cuadrícula */
+.f-head{display:flex;align-items:center;gap:8px}
+.f-head h2{flex:1;margin:0}
+.sw{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--teal-ink);font-weight:600;cursor:pointer;position:relative}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.sw i{width:44px;height:26px;border-radius:13px;background:var(--navy);border:1px solid var(--line);position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked + i{background:var(--teal)}.sw input:checked + i::after{transform:translateX(18px)}
+.sw input:focus-visible + i{outline:2px solid var(--teal-ink);outline-offset:2px}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.fg{position:relative;display:grid;justify-items:center;gap:6px;padding:12px 4px 10px;border-radius:14px;border:1px solid var(--line);background:var(--navy-2);color:var(--text);cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+.fg .tile{width:38px;height:38px;border-radius:10px}.fg .tile::after{inset:8px}
+.fg b{font-size:13px;font-weight:600;line-height:1.2;text-align:center;min-height:2.4em;display:flex;align-items:center}
+.fg .ck{width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);position:relative}
+.fg.on{border-color:rgb(0 213 208/.6);background:rgb(0 213 208/.08)}
+.fg.on .ck{background:var(--teal);border-color:var(--teal)}
+.fg.on .ck::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--navy);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.fg em{position:absolute;top:6px;right:6px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--navy);background:var(--teal-ink);border-radius:9px;padding:0 6px;line-height:18px}
+.fg em:empty{display:none}
+.fbody .fq{display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+.f-lbl{font-size:13px;color:var(--soft);font-weight:600}
+/* Radio */
+.rsub{margin:-4px 0 4px}
+#rFindCtl{margin-bottom:10px}
+.rtabs{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px}
+.rtabs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px!important;font-size:12.5px!important;border-radius:12px!important}
+.rtabs button i{width:22px;height:22px;background:currentColor;-webkit-mask:var(--ri) center/contain no-repeat;mask:var(--ri) center/contain no-repeat}
+.ri-fav{--ri:var(--r-star)}.ri-pais{--ri:var(--r-globe)}.ri-gen{--ri:var(--r-note)}.ri-rec{--ri:var(--r-clock)}
+/* Ajustes en lista */
+.vt{margin:4px 2px 0;font-size:24px;color:var(--white);display:flex;align-items:center;gap:10px}
+.vt.i-set::before{content:"";width:26px;height:26px;background:var(--teal-ink);-webkit-mask:var(--l-gear) center/contain no-repeat;mask:var(--l-gear) center/contain no-repeat}
+.lg{border-radius:var(--r-xl);border:1px solid var(--line);background:var(--deep);box-shadow:var(--shadow);overflow:hidden}
+.lg-t{padding:14px 16px 6px;font-size:15px;font-weight:700;color:var(--teal-ink)}
+.lr{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.lg-t + .lr{border-top:0}
+.lr span{flex:1}.lr .two{display:grid}.lr .two small{font-size:13px;color:var(--soft)}
+.lr em{font-style:normal;font-size:14px;color:var(--soft)}
+.lr .chev{width:18px;height:18px;background:var(--soft);-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:transform .2s}
+.lr.on .chev{transform:rotate(90deg)}
+.li{flex:none;width:22px;height:22px;background:var(--teal-ink);-webkit-mask:var(--lic) center/contain no-repeat;mask:var(--lic) center/contain no-repeat}
+.li.i-lang{--lic:var(--i-lang-c)}.li.i-fuel{--lic:var(--l-fuel)}.li.i-dist{--lic:var(--i-dist-c)}.li.i-hist{--lic:var(--l-hist)}.li.i-help{--lic:var(--i-help-c)}.li.i-priv{--lic:var(--i-priv-c)}.li.i-info{--lic:var(--i-info-c)}
+.lx{padding:4px 16px 16px;display:grid;gap:10px}
+.lx .sub{margin:0}
+/* Portada */
+.hero-ban{position:relative;overflow:hidden;border-radius:var(--r-xl);aspect-ratio:2/1;max-height:220px;width:100%;box-shadow:var(--shadow);border:1px solid var(--line)}
+.hero-ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 60%}
+.hero-ban::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 35%,rgb(11 31 51/.55) 100%)}
+.hero-ban p{position:absolute;z-index:1;right:16px;top:14px;margin:0;max-width:55%;text-align:right;font-size:clamp(17px,5vw,24px);font-weight:800;line-height:1.15;color:#fff;text-shadow:0 2px 10px rgb(0 0 0/.6)}
+@media (min-width:900px){.hero-ban{max-height:260px}}
 
 </style>
 </head>
@@ -506,20 +590,17 @@ ul.help b{color:var(--white)}
 <main>
   <!-- ============ INICIO ============ -->
   <div class="view on" id="v-inicio">
-    <section class="card hero" id="noCar">
-      <h2>Mi coche</h2>
-      <p class="lead">Al aparcar, pulsa MiParking y guardaremos dónde está tu coche y a qué hora.</p>
-    </section>
-    <button class="big" id="park">MiParking</button>
+    <div class="hero-ban"><img src="portada.jpg" alt="" width="1200" height="600" decoding="async"><p>Tu asistente de aparcamiento y movilidad</p></div>
+    <button type="button" class="card car-row" id="noCar"><span class="tile t-car"></span><span class="car-tx"><b>Mi coche</b><small>Al aparcar, pulsa MiParking y recordaremos dónde está tu vehículo.</small></span></button>
     <section class="card" id="spot" hidden>
-    <h2>Tu coche está en</h2>
-    <div class="addr" id="addr">—</div>
-    <div class="dist" id="dist">—</div>
-    <div class="meta" id="meta"></div>
+    <button type="button" class="car-row" id="carRow" aria-expanded="false"><span class="tile t-car"></span><span class="car-tx"><span class="car-k">Tu coche está en</span><span class="addr" id="addr">—</span></span><span class="car-chev"></span></button>
     <div class="row">
       <a class="btn go" id="nav" href="#" target="_blank" rel="noopener">Cómo llegar andando</a>
       <button class="btn" id="locate">Dónde estoy yo</button>
     </div>
+    <div class="car-more" id="carMore" hidden>
+    <div class="dist" id="dist">—</div>
+    <div class="meta" id="meta"></div>
     <details class="more"><summary>Más opciones <span class="hint">Nota · foto · zona azul</span></summary><div class="moreIn">
     <label>Nota (calle, número, planta, color de zona…)
       <input type="text" id="note" placeholder="Ej.: zona azul, frente a la farmacia">
@@ -540,11 +621,13 @@ ul.help b{color:var(--white)}
       <strong id="left"></strong>
     </div>
     </div></details>
+    </div>
     <button class="btn" id="clear">Ya recogí el coche</button>
   </section>
-    <div class="sec-t">Servicios para tu movilidad</div>
+    <button class="big" id="park">MiParking</button>
+    <div class="sec-t i-grid">Servicios para tu movilidad</div>
     <div class="svc" id="svcGrid"></div>
-    <button class="radio-card" id="goRadio" type="button"><span class="rc-ic"></span><span class="rc-tx"><b>Radios del mundo</b><small>Favoritas, países y géneros</small></span><span class="rc-go"></span></button>
+    <button class="radio-card" id="goRadio" type="button"><span class="tile t-radio"></span><span class="rc-tx"><b>Radios del mundo</b><small>Escucha emisoras de cualquier país</small></span><span class="rc-go"></span></button>
     <section class="card" id="histBox" hidden>
     <h2>Últimos lugares</h2>
     <ul class="hist" id="hist"></ul>
@@ -557,10 +640,13 @@ ul.help b{color:var(--white)}
     <div class="mapwrap"><div id="map"><div class="empty">Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.</div></div><button class="map-size" id="mapSize" type="button" aria-label="Agrandar mapa"></button></div>
     <div class="mside">
       <section class="card" id="filtros">
-        <div class="f-head"><h2>Filtros del mapa</h2><span class="f-badge" id="fBadge">0</span><button type="button" class="f-tog" id="fTog" aria-expanded="false">Opciones</button></div>
-        <div class="fq" id="fGroups"></div>
+        <div class="f-head"><h2>Filtros del mapa</h2><span class="f-badge" id="fBadge">0</span><label class="sw"><span>Todos</span><input type="checkbox" id="fTodos"><i></i></label></div>
+        <div class="fgrid" id="fGrid"></div>
         <div class="f-count" id="fCount"></div>
+        <button type="button" class="f-tog" id="fTog" aria-expanded="false">Más opciones</button>
         <div class="fbody" id="fBody" hidden>
+          <div class="f-lbl">Categorías</div>
+          <div class="fq" id="fGroups"></div>
           <div class="f-row"><span class="f-lbl">Distancia</span><div class="dist-sel" id="distSel" role="group" aria-label="Distancia"><button type="button" data-f="0">Cerca</button><button type="button" data-f="1">Media</button><button type="button" data-f="2">Lejos</button></div></div>
           <div class="f-acts"><button type="button" class="btn sm" id="fAll">Seleccionar todos</button><button type="button" class="btn sm" id="fNone">Desmarcar todos</button></div>
         </div>
@@ -591,22 +677,22 @@ ul.help b{color:var(--white)}
   <!-- ============ RADIO ============ -->
   <div class="view" id="v-radio">
     <section class="card" id="radioBox">
-    <h2>Radios del mundo</h2>
-    <div class="rtabs" role="tablist">
-      <button class="on" data-tab="fav">Favoritas</button>
-      <button data-tab="rec">Recientes</button>
-      <button data-tab="top">Países</button>
-      <button data-tab="gen">Géneros</button>
-      <button data-tab="find">Buscar</button>
+    <h2>Radio</h2><p class="sub rsub">Emisoras de todo el mundo</p>
+    <div class="rctl" id="rFindCtl">
+      <input type="text" id="rQuery" placeholder="Buscar emisora, país o género" enterkeyhint="search">
     </div>
-    <div class="rctl" id="rTopCtl" hidden>
-      <select id="rCountry" aria-label="País">
-        <option value="">Todo el mundo</option><option value="PE" selected>Perú</option><option value="ES">España</option><option value="MX">México</option><option value="CO">Colombia</option><option value="AR">Argentina</option><option value="CL">Chile</option><option value="EC">Ecuador</option><option value="VE">Venezuela</option><option value="BO">Bolivia</option><option value="UY">Uruguay</option><option value="PY">Paraguay</option><option value="DO">República Dominicana</option><option value="CU">Cuba</option><option value="US">Estados Unidos</option><option value="GB">Reino Unido</option><option value="FR">Francia</option><option value="IT">Italia</option><option value="PT">Portugal</option><option value="VE">Venezuela</option><option value="US">Estados Unidos</option>
-      </select>
+
+    <div class="rtabs" role="tablist">
+      <button class="on" data-tab="fav"><i class="ri-fav"></i>Favoritas</button>
+      <button data-tab="top"><i class="ri-pais"></i>Países</button>
+      <button data-tab="gen"><i class="ri-gen"></i>Géneros</button>
+      <button data-tab="rec"><i class="ri-rec"></i>Recientes</button>
     </div>
     <div class="rgen" id="rGenCtl" hidden><button type="button" data-g="pop">Pop</button><button type="button" data-g="rock">Rock</button><button type="button" data-g="salsa">Salsa</button><button type="button" data-g="cumbia">Cumbia</button><button type="button" data-g="reggaeton">Reguetón</button><button type="button" data-g="latin">Latina</button><button type="button" data-g="news">Noticias</button><button type="button" data-g="talk">Tertulia</button><button type="button" data-g="jazz">Jazz</button><button type="button" data-g="classical">Clásica</button><button type="button" data-g="80s">Años 80</button><button type="button" data-g="dance">Dance</button></div>
-    <div class="rctl" id="rFindCtl" hidden>
-      <input type="search" id="rQuery" placeholder="Nombre de la emisora" enterkeyhint="search">
+    <div class="rctl" id="rTopCtl" hidden>
+      <select id="rCountry" aria-label="País">
+        <option value="">Todo el mundo</option><option value="PE" selected>Perú</option><option value="ES">España</option><option value="MX">México</option><option value="CO">Colombia</option><option value="AR">Argentina</option><option value="CL">Chile</option><option value="EC">Ecuador</option><option value="BO">Bolivia</option><option value="UY">Uruguay</option><option value="PY">Paraguay</option><option value="DO">República Dominicana</option><option value="CU">Cuba</option><option value="GB">Reino Unido</option><option value="FR">Francia</option><option value="IT">Italia</option><option value="PT">Portugal</option><option value="VE">Venezuela</option><option value="US">Estados Unidos</option>
+      </select>
     </div>
     <ul class="rlist" id="rList"></ul>
     <div class="rlinks"><a class="sp" href="https://open.spotify.com/" target="_blank" rel="noopener">Spotify</a><a class="yt" href="https://music.youtube.com/" target="_blank" rel="noopener">YouTube Music</a></div>
@@ -615,43 +701,34 @@ ul.help b{color:var(--white)}
 
   <!-- ============ AJUSTES ============ -->
   <div class="view" id="v-ajustes">
-    <section class="card set">
-      <h2 class="i-lang">Idioma</h2>
-      <div class="seg" id="setLang"><button type="button" data-l="es">Español</button><button type="button" data-l="en">English</button></div>
+    <h1 class="vt i-set">Ajustes</h1>
+    <section class="lg">
+      <div class="lg-t">Preferencias</div>
+      <button type="button" class="lr" data-x="xLang"><i class="li i-lang"></i><span>Idioma</span><em id="vLang"></em><b class="chev"></b></button>
+      <div class="lx" id="xLang" hidden><div class="seg" id="setLang"><button type="button" data-l="es">Español</button><button type="button" data-l="en">English</button></div></div>
+      <button type="button" class="lr" data-x="xFuel"><i class="li i-fuel"></i><span>Combustible preferido</span><em id="vFuel"></em><b class="chev"></b></button>
+      <div class="lx" id="xFuel" hidden><p class="sub">Se usa para mostrar el precio en las gasolineras.</p><div class="seg" id="setFuel"><button type="button" data-fuel="g95">Gasolina 95</button><button type="button" data-fuel="diesel">Diésel</button><button type="button" data-fuel="g98">Gasolina 98</button></div></div>
+      <button type="button" class="lr" data-x="xDist"><i class="li i-dist"></i><span>Distancia de búsqueda</span><em id="vDist"></em><b class="chev"></b></button>
+      <div class="lx" id="xDist" hidden><p class="sub">Radio para camiones, caravanas, lavados, bicis, motos y carga.</p><div class="seg" id="setDist"><button type="button" data-f="0">Cerca</button><button type="button" data-f="1">Media</button><button type="button" data-f="2">Lejos</button></div></div>
     </section>
-    <section class="card set">
-      <h2 class="i-fuel">Combustible preferido</h2>
-      <p class="sub">Se usa para mostrar el precio en las gasolineras.</p>
-      <div class="seg" id="setFuel"><button type="button" data-fuel="g95">Gasolina 95</button><button type="button" data-fuel="diesel">Diésel</button><button type="button" data-fuel="g98">Gasolina 98</button></div>
-    </section>
-    <section class="card set">
-      <h2 class="i-dist">Distancia de búsqueda</h2>
-      <p class="sub">Radio para camiones, caravanas, lavados, bicis, motos y carga.</p>
-      <div class="seg" id="setDist"><button type="button" data-f="0">Cerca</button><button type="button" data-f="1">Media</button><button type="button" data-f="2">Lejos</button></div>
-    </section>
-    <section class="card set">
-      <h2 class="i-hist">Mis lugares</h2>
-      <p class="sub" id="setHist"></p>
-    </section>
-    <section class="card set">
-      <h2 class="i-help">Ayuda y soporte</h2>
-      <ul class="help">
-        <li><b>Guardar el coche:</b> pulsa MiParking al aparcar, mejor fuera del coche y al aire libre.</li>
-        <li><b>Volver:</b> en Inicio, «Cómo llegar andando».</li>
-        <li><b>Buscar servicios:</b> elige una categoría en Inicio o activa filtros en Mapa.</li>
-        <li><b>Aparcar en un sitio encontrado:</b> al llegar, pulsa «Aparcar aquí».</li>
-      </ul>
-      <a class="btn" href="mailto:hola@n12labs.com?subject=MiParking">Escribir a soporte</a>
-    </section>
-    <section class="card set">
-      <h2 class="i-priv">Privacidad y datos</h2>
-      <p class="sub">MiParking no tiene cuentas ni guarda nada en servidores: tu coche, tus lugares y tus favoritas se quedan solo en este móvil.</p>
-      <button type="button" class="btn danger" id="wipe">Borrar mis datos</button>
-    </section>
-    <section class="card set">
-      <h2 class="i-info">Información de la aplicación</h2>
-      <p class="sub">Mapas: © OpenStreetMap. Precios de carburante: Ministerio para la Transición Ecológica. Radios: Radio-Browser.</p>
-      <p class="ver">MiParking 2.0 (beta) · N12 Labs</p>
+    <section class="lg">
+      <div class="lg-t">Más opciones</div>
+      <button type="button" class="lr" data-x="xHist"><i class="li i-hist"></i><span>Mis lugares</span><em id="vHist"></em><b class="chev"></b></button>
+      <div class="lx" id="xHist" hidden><p class="sub" id="setHist"></p></div>
+      <button type="button" class="lr" data-x="xHelp"><i class="li i-help"></i><span>Ayuda y soporte</span><em></em><b class="chev"></b></button>
+      <div class="lx" id="xHelp" hidden>
+        <ul class="help">
+          <li><b>Guardar el coche:</b> pulsa MiParking al aparcar, mejor fuera del coche y al aire libre.</li>
+          <li><b>Volver:</b> en Inicio, «Cómo llegar andando».</li>
+          <li><b>Buscar servicios:</b> elige una categoría en Inicio o activa filtros en Mapa.</li>
+          <li><b>Aparcar en un sitio encontrado:</b> al llegar, pulsa «Aparcar aquí».</li>
+        </ul>
+        <a class="btn" href="mailto:hola@n12labs.com?subject=MiParking">Escribir a soporte</a>
+      </div>
+      <button type="button" class="lr" data-x="xPriv"><i class="li i-priv"></i><span>Privacidad y datos</span><em></em><b class="chev"></b></button>
+      <div class="lx" id="xPriv" hidden><p class="sub">MiParking no tiene cuentas ni guarda nada en servidores: tu coche, tus lugares y tus favoritas se quedan solo en este móvil.</p><button type="button" class="btn danger" id="wipe">Borrar mis datos</button></div>
+      <button type="button" class="lr" data-x="xInfo"><i class="li i-info"></i><span class="two">Acerca de<small>Versión 2.0.0 (beta)</small></span><em></em><b class="chev"></b></button>
+      <div class="lx" id="xInfo" hidden><p class="sub">Mapas: © OpenStreetMap. Precios de carburante: Ministerio para la Transición Ecológica. Radios: Radio-Browser.</p><p class="ver">MiParking 2.0 (beta) · N12 Labs</p></div>
     </section>
   </div>
 </main>
@@ -904,24 +981,24 @@ const SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.ku
 const yes = v => /^(yes|designated)$/.test(v || '');
 // Definición central de categorías: añadir una nueva es añadir una línea aquí
 const CAT = {
-  truck:  { park: 1, t: 'Parkings para camiones', n: 'Camiones', ic: '🚛', c: '#E0592A', r: 20000, mode: 'driving', fb: 'Parking de camiones',
+  truck:  { park: 1, t: 'Parkings para camiones', n: 'Camiones', ic: '🚛', c: '#7C3AED', r: 20000, mode: 'driving', fb: 'Parking de camiones',
             q: p => 'nwr["amenity"="parking"]["hgv"~"^(yes|designated)$"]' + p + ';nwr["parking"="truck"]' + p + ';',
             m: t => t.amenity === 'parking' && (yes(t.hgv) || t.parking === 'truck') },
-  twash:  { t: 'Lavado de camiones', n: 'Lavado de camiones', ic: '🚿', c: '#E0592A', r: 30000, mode: 'driving', fb: 'Lavado de camiones',
+  twash:  { t: 'Lavado de camiones', n: 'Lavado de camiones', ic: '🚿', c: '#7C3AED', r: 30000, mode: 'driving', fb: 'Lavado de camiones',
             q: p => 'nwr["amenity"="car_wash"]["hgv"~"^(yes|designated)$"]' + p + ';nwr["amenity"="truck_wash"]' + p + ';nwr["car_wash"="truck"]' + p + ';',
             m: t => (t.amenity === 'car_wash' && yes(t.hgv)) || t.amenity === 'truck_wash' || t.car_wash === 'truck' },
-  camper: { park: 1, t: 'Caravanas y autocaravanas', n: 'Caravanas', ic: '🚐', c: '#14A15A', r: 25000, mode: 'driving', fb: 'Área de autocaravanas',
+  camper: { park: 1, t: 'Caravanas y autocaravanas', n: 'Caravanas', ic: '🚐', c: '#7C3AED', r: 25000, mode: 'driving', fb: 'Área de autocaravanas',
             q: p => 'nwr["tourism"="caravan_site"]' + p + ';nwr["amenity"="parking"]["motorhome"~"^(yes|designated)$"]' + p + ';nwr["tourism"="camp_site"]["caravans"="yes"]' + p + ';nwr["amenity"="sanitary_dump_station"]' + p + ';',
             m: t => t.tourism === 'caravan_site' || (t.amenity === 'parking' && yes(t.motorhome)) || (t.tourism === 'camp_site' && t.caravans === 'yes') || t.amenity === 'sanitary_dump_station' },
-  wash:   { t: 'Lavado de coches', n: 'Lavado de coches', ic: '🧽', c: '#00A6D6', r: 5000, mode: 'driving', fb: 'Lavado de coches',
+  wash:   { t: 'Lavado de coches', n: 'Lavado de coches', ic: '🧽', c: '#0EA5E9', r: 5000, mode: 'driving', fb: 'Lavado de coches',
             q: p => 'nwr["amenity"="car_wash"]' + p + ';', m: t => t.amenity === 'car_wash' },
-  bike:   { park: 1, t: 'Aparcabicis y bici compartida', n: 'Bicis', ic: '🚲', c: '#0FA3A3', r: 800, mode: 'walking', fb: 'Aparcabicis',
+  bike:   { park: 1, t: 'Aparcabicis y bici compartida', n: 'Bicis', ic: '🚲', c: '#16A34A', r: 800, mode: 'walking', fb: 'Aparcabicis',
             q: p => 'nwr["amenity"="bicycle_parking"]' + p + ';nwr["amenity"="bicycle_rental"]' + p + ';',
             m: t => t.amenity === 'bicycle_parking' || t.amenity === 'bicycle_rental' },
-  moto:   { park: 1, t: 'Parkings de motos', n: 'Motos', ic: '🛵', c: '#7C4DFF', r: 1500, mode: 'driving', fb: 'Parking de motos',
+  moto:   { park: 1, t: 'Parkings de motos', n: 'Motos', ic: '🛵', c: '#16A34A', r: 1500, mode: 'driving', fb: 'Parking de motos',
             q: p => 'nwr["amenity"="motorcycle_parking"]' + p + ';nwr["amenity"="parking"]["motorcycle"="designated"]' + p + ';',
             m: t => t.amenity === 'motorcycle_parking' || (t.amenity === 'parking' && t.motorcycle === 'designated') },
-  ev:     { park: 1, t: 'Puntos de carga eléctrica', n: 'Carga eléctrica', ic: '⚡', c: '#2E6BD6', r: 4000, mode: 'driving', fb: 'Punto de carga',
+  ev:     { park: 1, t: 'Puntos de carga eléctrica', n: 'Carga eléctrica', ic: '⚡', c: '#EAB308', r: 4000, mode: 'driving', fb: 'Punto de carga',
             q: p => 'nwr["amenity"="charging_station"]' + p + ';', m: t => t.amenity === 'charging_station' }
 };
 const ORDEN = ['twash', 'truck', 'camper', 'wash', 'bike', 'moto', 'ev']; // twash antes que wash
@@ -1249,7 +1326,7 @@ const seedFavs = async () => {
 const showTab = async t => {
   tab = t;
   document.querySelectorAll('.rtabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  $('rTopCtl').hidden = t === 'fav' || t === 'rec'; $('rFindCtl').hidden = t !== 'find'; $('rGenCtl').hidden = t !== 'gen';
+  $('rTopCtl').hidden = t === 'fav' || t === 'rec'; $('rGenCtl').hidden = t !== 'gen';
   document.querySelectorAll('#rGenCtl button').forEach(b => b.classList.toggle('on', b.dataset.g === genero));
   try {
     if (t === 'fav') {
@@ -1323,7 +1400,7 @@ showTab('fav');
 </script>
 <script>
 {
-const D = {"Aparca, marca y olvídate.": "Park, tap and forget it.", "Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.": "Tap MiParking when you park and you’ll see your car on this map.", "MiParking (nuevo sitio)": "MiParking (new spot)", "Parkings cerca de aquí": "Parking near me", "Parkings en esta zona": "Parking in this area", "Gasolineras cerca": "Petrol stations near me", "Gasolineras en esta zona": "Petrol stations in this area", "Tu coche está en": "Your car is at", "Cómo llegar andando": "Walk there", "Dónde estoy yo": "Where am I", "Más opciones": "More options", "Nota · foto · zona azul": "Note · photo · parking zone", "Nota (calle, número, planta, color de zona…)": "Note (street, number, level, zone colour…)", "Ej.: zona azul, frente a la farmacia": "E.g. blue zone, opposite the pharmacy", "Hacer foto del sitio": "Take a photo of the spot", "Zona MAR, azul o verde:": "MAR, blue or green zone:", "MAR 1 h": "MAR 1 h", "Azul 2 h": "Blue 2 h", "Verde 3 h": "Green 3 h", "Quitar": "Clear", "Ya recogí el coche": "I’ve picked up the car", "Dónde aparcar": "Where to park", "De pago": "Paid", "Gratis": "Free", "Subterráneo o edificio": "Underground or multi-storey", "Subterráneo": "Underground", "Edificio": "Multi-storey", "Ocultar parkings": "Hide parking", "Ocultar gasolineras": "Hide petrol stations", "Parking subterráneo": "Underground car park", "Parking en edificio": "Multi-storey car park", "Aparcamiento": "Car park", "Gasolinera": "Petrol station", "Ir en coche": "Drive there", "Ir": "Go", "Ver": "View", "Abierto 24 h": "Open 24 h", "Abierta 24 h": "Open 24 h", "Diésel": "Diesel", "Gasolina 95": "Petrol 95", "Gasolina 98": "Petrol 98", "Más barata": "Cheapest", "€/litro": "€/litre", "GLP": "LPG", "Autoservicio": "Self-service", "Radio": "Radio", "Favoritas": "Favourites", "Populares": "Popular", "Buscar": "Search", "Todo el mundo": "Whole world", "Perú": "Peru", "España": "Spain", "México": "Mexico", "Estados Unidos": "United States", "Nombre de la emisora": "Station name", "Escuchar": "Play", "Pausar": "Pause", "Favorita": "Favourite", "Cerrar radio": "Close radio", "País": "Country", "Conectando…": "Connecting…", "En directo": "Live", "En pausa": "Paused", "Cargando…": "Loading…", "Buscando…": "Searching…", "Esta emisora no responde. Prueba otra.": "This station isn’t responding. Try another one.", "Aún no tienes favoritas. Busca una emisora y toca la estrella.": "No favourites yet. Search for a station and tap the star.", "Escribe el nombre de una emisora.": "Type a station name.", "No encontré emisoras con ese nombre.": "No stations found with that name.", "No hay emisoras disponibles para este país.": "No stations available for this country.", "No se pudo conectar con el directorio de radios. Inténtalo en un momento.": "Couldn’t reach the radio directory. Try again in a moment.", "Preparando tus emisoras favoritas…": "Setting up your favourite stations…", "Cargando las más escuchadas del país…": "Loading the most popular stations…", "Últimos sitios": "Recent spots", "Cerca de ti": "Near you", "Los datos se guardan solo en este móvil. Para que funcione, permite el acceso a la ubicación cuando lo pida.": "Your data is stored only on this phone. Allow location access when asked so the app can work.", "Buscando tu posición…": "Finding your location…", "Guardado. ¡Ya puedes olvidarte!": "Saved. You can forget about it now!", "Siguiendo tu posición…": "Tracking your location…", "Foto guardada.": "Photo saved.", "Hecho. La próxima vez, pulsa MiParking.": "Done. Next time, tap MiParking.", "Buscando parkings cerca…": "Looking for parking nearby…", "Buscando gasolineras cerca…": "Looking for petrol stations nearby…", "El servidor de mapas está ocupado, reintentando…": "The map server is busy, retrying…", "No encontré aparcamientos en esta zona. Mueve el mapa y vuelve a buscar.": "No parking found here. Move the map and search again.", "No encontré gasolineras en esta zona.": "No petrol stations found in this area.", "No hay gasolineras en esta zona.": "No petrol stations in this area.", "No hay parkings con nombre cerca. Mira los iconos del mapa.": "No named car parks nearby. Check the icons on the map.", "No se pudo consultar los parkings ahora. Inténtalo en un momento.": "Couldn’t load parking right now. Try again in a moment.", "No se pudo consultar las gasolineras ahora. Inténtalo en un momento.": "Couldn’t load petrol stations right now. Try again in a moment.", "Has bloqueado la ubicación. Actívala en los permisos del navegador para esta página.": "Location is blocked. Turn it on in your browser’s permissions for this page.", "El GPS tarda en responder. Sal a cielo abierto y vuelve a intentarlo.": "GPS is slow to respond. Move to open sky and try again.", "No se pudo obtener la ubicación.": "Couldn’t get your location.", "Este navegador no da la ubicación.": "This browser can’t provide your location.", "No se pudo guardar (memoria llena). Prueba sin foto.": "Couldn’t save (storage full). Try without a photo.", "Buscando el nombre de la calle…": "Looking up the street name…", "No se pudo cargar el mapa. Usa \"Cómo llegar andando\".": "The map couldn’t load. Use “Walk there”.", "Agrandar mapa": "Enlarge map", "Reducir mapa": "Shrink map", "Foto del sitio donde aparcaste": "Photo of where you parked", "Mi coche": "My car", "Al aparcar, pulsa MiParking y guardaremos dónde está tu coche y a qué hora.": "When you park, tap MiParking and we’ll save where your car is and when.", "Servicios para tu movilidad": "Services for getting around", "Radios del mundo": "World radio", "Favoritas, países y géneros": "Favourites, countries and genres", "Últimos lugares": "Recent places", "Filtros del mapa": "Map filters", "Distancia": "Distance", "Seleccionar todos": "Select all", "Desmarcar todos": "Clear all", "Inicio": "Home", "Mapa": "Map", "Ajustes": "Settings", "Navegación": "Navigation", "Idioma": "Language", "Combustible preferido": "Preferred fuel", "Se usa para mostrar el precio en las gasolineras.": "Used to show prices at petrol stations.", "Distancia de búsqueda": "Search distance", "Radio para camiones, caravanas, lavados, bicis, motos y carga.": "Range for trucks, campers, washes, bikes, motorbikes and charging.", "Mis lugares": "My places", "Ayuda y soporte": "Help and support", "Guardar el coche:": "Save your car:", "pulsa MiParking al aparcar, mejor fuera del coche y al aire libre.": "tap MiParking when you park, ideally outside the car in the open.", "Volver:": "Get back:", "en Inicio, «Cómo llegar andando».": "in Home, “Walk there”.", "Buscar servicios:": "Find services:", "elige una categoría en Inicio o activa filtros en Mapa.": "pick a category in Home or turn on filters in Map.", "Aparcar en un sitio encontrado:": "Park at a place you found:", "al llegar, pulsa «Aparcar aquí».": "when you arrive, tap “Park here”.", "Escribir a soporte": "Contact support", "Privacidad y datos": "Privacy and data", "MiParking no tiene cuentas ni guarda nada en servidores: tu coche, tus lugares y tus favoritas se quedan solo en este móvil.": "MiParking has no accounts and stores nothing on servers: your car, places and favourites stay on this phone only.", "Borrar mis datos": "Delete my data", "Pulsa otra vez para borrar todo": "Tap again to delete everything", "Información de la aplicación": "About the app", "Mapas: © OpenStreetMap. Precios de carburante: Ministerio para la Transición Ecológica. Radios: Radio-Browser.": "Maps: © OpenStreetMap. Fuel prices: Spanish Ministry for the Ecological Transition. Radio: Radio-Browser.", "Parkings": "Parking", "Dónde aparcar el coche": "Where to park the car", "Gasolineras": "Petrol stations", "Con precios oficiales": "With official prices", "Camiones y caravanas": "Trucks and campers", "Parkings, lavado y áreas": "Parking, washing and areas", "Túneles y boxes": "Tunnels and bays", "Bicicletas y motos": "Bikes and motorbikes", "Aparcabicis, bici compartida y motos": "Bike racks, bike share and motorbikes", "Puntos de recarga": "Charging points", "Mi ubicación": "My location", "Mi posición": "My position", "Activa una o varias categorías para verlas en el mapa.": "Turn on one or more categories to see them on the map.", "Resultados": "Results", "Recientes": "Recent", "Países": "Countries", "Géneros": "Genres", "Reguetón": "Reggaeton", "Latina": "Latin", "Noticias": "News", "Tertulia": "Talk", "Clásica": "Classical", "Años 80": "80s", "Aún no has escuchado ninguna emisora.": "You haven’t listened to any station yet.", "No hay emisoras de este género en este país.": "No stations of this genre in this country.", "República Dominicana": "Dominican Republic", "Reino Unido": "United Kingdom", "Francia": "France", "Italia": "Italy", "Aún no hay lugares guardados. Cada vez que aparques, el anterior pasará aquí.": "No saved places yet. Each time you park, the previous spot moves here.", "Opciones": "Options", "Más servicios": "More services", "Cerca": "Near", "Media": "Mid", "Lejos": "Far", "Distancia": "Distance", "Camiones": "Trucks", "Caravanas": "Campers", "Bicis": "Bikes", "Motos": "Motorbikes", "Carga eléctrica": "EV charging", "Parkings para camiones": "Truck parking", "Caravanas y autocaravanas": "Caravans and motorhomes", "Aparcabicis y bici compartida": "Bike racks and bike share", "Parkings de motos": "Motorbike parking", "Puntos de carga eléctrica": "EV charging points", "Parking de camiones": "Truck parking", "Área de autocaravanas": "Motorhome area", "Aparcabicis": "Bike rack", "Parking de motos": "Motorbike parking", "Punto de carga": "Charging point", "Lavado de coches": "Car wash", "Lavado de camiones": "Truck wash", "Apto para camiones": "Suitable for trucks", "Con personal": "Staffed", "Túnel automático": "Automatic tunnel", "Bici compartida": "Bike share", "Vaciado de aguas": "Waste water dump", "Camping": "Campsite", "Cubierto": "Covered", "Cómo llegar": "Get directions", "Aparcar aquí": "Park here", "1 sitio en el mapa. Toca el icono para ver detalles.": "1 place on the map. Tap the icon for details.", "Buscando cerca…": "Searching nearby…", "Ocultar del mapa": "Hide from map", "No se pudo consultar ahora. Inténtalo en un momento.": "Couldn’t load results right now. Try again in a moment.", "No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.": "Nothing found in this area. Move the map and search again.", "Datos de OpenStreetMap, aportados por voluntarios. Puede faltar algún sitio.": "Data from OpenStreetMap, added by volunteers. Some places may be missing."};
+const D = {"Aparca, marca y olvídate.": "Park, tap and forget it.", "Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.": "Tap MiParking when you park and you’ll see your car on this map.", "MiParking (nuevo sitio)": "MiParking (new spot)", "Parkings cerca de aquí": "Parking near me", "Parkings en esta zona": "Parking in this area", "Gasolineras cerca": "Petrol stations near me", "Gasolineras en esta zona": "Petrol stations in this area", "Tu coche está en": "Your car is at", "Cómo llegar andando": "Walk there", "Dónde estoy yo": "Where am I", "Más opciones": "More options", "Nota · foto · zona azul": "Note · photo · parking zone", "Nota (calle, número, planta, color de zona…)": "Note (street, number, level, zone colour…)", "Ej.: zona azul, frente a la farmacia": "E.g. blue zone, opposite the pharmacy", "Hacer foto del sitio": "Take a photo of the spot", "Zona MAR, azul o verde:": "MAR, blue or green zone:", "MAR 1 h": "MAR 1 h", "Azul 2 h": "Blue 2 h", "Verde 3 h": "Green 3 h", "Quitar": "Clear", "Ya recogí el coche": "I’ve picked up the car", "Dónde aparcar": "Where to park", "De pago": "Paid", "Gratis": "Free", "Subterráneo o edificio": "Underground or multi-storey", "Subterráneo": "Underground", "Edificio": "Multi-storey", "Ocultar parkings": "Hide parking", "Ocultar gasolineras": "Hide petrol stations", "Parking subterráneo": "Underground car park", "Parking en edificio": "Multi-storey car park", "Aparcamiento": "Car park", "Gasolinera": "Petrol station", "Ir en coche": "Drive there", "Ir": "Go", "Ver": "View", "Abierto 24 h": "Open 24 h", "Abierta 24 h": "Open 24 h", "Diésel": "Diesel", "Gasolina 95": "Petrol 95", "Gasolina 98": "Petrol 98", "Más barata": "Cheapest", "€/litro": "€/litre", "GLP": "LPG", "Autoservicio": "Self-service", "Radio": "Radio", "Favoritas": "Favourites", "Populares": "Popular", "Buscar": "Search", "Todo el mundo": "Whole world", "Perú": "Peru", "España": "Spain", "México": "Mexico", "Estados Unidos": "United States", "Nombre de la emisora": "Station name", "Escuchar": "Play", "Pausar": "Pause", "Favorita": "Favourite", "Cerrar radio": "Close radio", "País": "Country", "Conectando…": "Connecting…", "En directo": "Live", "En pausa": "Paused", "Cargando…": "Loading…", "Buscando…": "Searching…", "Esta emisora no responde. Prueba otra.": "This station isn’t responding. Try another one.", "Aún no tienes favoritas. Busca una emisora y toca la estrella.": "No favourites yet. Search for a station and tap the star.", "Escribe el nombre de una emisora.": "Type a station name.", "No encontré emisoras con ese nombre.": "No stations found with that name.", "No hay emisoras disponibles para este país.": "No stations available for this country.", "No se pudo conectar con el directorio de radios. Inténtalo en un momento.": "Couldn’t reach the radio directory. Try again in a moment.", "Preparando tus emisoras favoritas…": "Setting up your favourite stations…", "Cargando las más escuchadas del país…": "Loading the most popular stations…", "Últimos sitios": "Recent spots", "Cerca de ti": "Near you", "Los datos se guardan solo en este móvil. Para que funcione, permite el acceso a la ubicación cuando lo pida.": "Your data is stored only on this phone. Allow location access when asked so the app can work.", "Buscando tu posición…": "Finding your location…", "Guardado. ¡Ya puedes olvidarte!": "Saved. You can forget about it now!", "Siguiendo tu posición…": "Tracking your location…", "Foto guardada.": "Photo saved.", "Hecho. La próxima vez, pulsa MiParking.": "Done. Next time, tap MiParking.", "Buscando parkings cerca…": "Looking for parking nearby…", "Buscando gasolineras cerca…": "Looking for petrol stations nearby…", "El servidor de mapas está ocupado, reintentando…": "The map server is busy, retrying…", "No encontré aparcamientos en esta zona. Mueve el mapa y vuelve a buscar.": "No parking found here. Move the map and search again.", "No encontré gasolineras en esta zona.": "No petrol stations found in this area.", "No hay gasolineras en esta zona.": "No petrol stations in this area.", "No hay parkings con nombre cerca. Mira los iconos del mapa.": "No named car parks nearby. Check the icons on the map.", "No se pudo consultar los parkings ahora. Inténtalo en un momento.": "Couldn’t load parking right now. Try again in a moment.", "No se pudo consultar las gasolineras ahora. Inténtalo en un momento.": "Couldn’t load petrol stations right now. Try again in a moment.", "Has bloqueado la ubicación. Actívala en los permisos del navegador para esta página.": "Location is blocked. Turn it on in your browser’s permissions for this page.", "El GPS tarda en responder. Sal a cielo abierto y vuelve a intentarlo.": "GPS is slow to respond. Move to open sky and try again.", "No se pudo obtener la ubicación.": "Couldn’t get your location.", "Este navegador no da la ubicación.": "This browser can’t provide your location.", "No se pudo guardar (memoria llena). Prueba sin foto.": "Couldn’t save (storage full). Try without a photo.", "Buscando el nombre de la calle…": "Looking up the street name…", "No se pudo cargar el mapa. Usa \"Cómo llegar andando\".": "The map couldn’t load. Use “Walk there”.", "Agrandar mapa": "Enlarge map", "Reducir mapa": "Shrink map", "Foto del sitio donde aparcaste": "Photo of where you parked", "Mi coche": "My car", "Al aparcar, pulsa MiParking y guardaremos dónde está tu coche y a qué hora.": "When you park, tap MiParking and we’ll save where your car is and when.", "Servicios para tu movilidad": "Services for getting around", "Radios del mundo": "World radio", "Favoritas, países y géneros": "Favourites, countries and genres", "Últimos lugares": "Recent places", "Filtros del mapa": "Map filters", "Distancia": "Distance", "Seleccionar todos": "Select all", "Desmarcar todos": "Clear all", "Inicio": "Home", "Mapa": "Map", "Ajustes": "Settings", "Navegación": "Navigation", "Idioma": "Language", "Combustible preferido": "Preferred fuel", "Se usa para mostrar el precio en las gasolineras.": "Used to show prices at petrol stations.", "Distancia de búsqueda": "Search distance", "Radio para camiones, caravanas, lavados, bicis, motos y carga.": "Range for trucks, campers, washes, bikes, motorbikes and charging.", "Mis lugares": "My places", "Ayuda y soporte": "Help and support", "Guardar el coche:": "Save your car:", "pulsa MiParking al aparcar, mejor fuera del coche y al aire libre.": "tap MiParking when you park, ideally outside the car in the open.", "Volver:": "Get back:", "en Inicio, «Cómo llegar andando».": "in Home, “Walk there”.", "Buscar servicios:": "Find services:", "elige una categoría en Inicio o activa filtros en Mapa.": "pick a category in Home or turn on filters in Map.", "Aparcar en un sitio encontrado:": "Park at a place you found:", "al llegar, pulsa «Aparcar aquí».": "when you arrive, tap “Park here”.", "Escribir a soporte": "Email support", "Privacidad y datos": "Privacy and data", "MiParking no tiene cuentas ni guarda nada en servidores: tu coche, tus lugares y tus favoritas se quedan solo en este móvil.": "MiParking has no accounts and stores nothing on servers: your car, places and favourites stay on this phone only.", "Borrar mis datos": "Delete my data", "Pulsa otra vez para borrar todo": "Tap again to delete everything", "Información de la aplicación": "About the app", "Mapas: © OpenStreetMap. Precios de carburante: Ministerio para la Transición Ecológica. Radios: Radio-Browser.": "Maps: © OpenStreetMap. Fuel prices: Spanish Ministry for the Ecological Transition. Radio: Radio-Browser.", "Parkings": "Parking", "Dónde aparcar el coche": "Where to park the car", "Gasolineras": "Petrol stations", "Con precios oficiales": "With official prices", "Camiones y caravanas": "Trucks and campers", "Parkings, lavado y áreas": "Parking, wash and areas", "Túneles y boxes": "Tunnels and bays", "Bicicletas y motos": "Bikes and motorbikes", "Aparcabicis, bici compartida y motos": "Bike racks, bike share and motorbikes", "Puntos de recarga": "Charging points", "Mi ubicación": "My location", "Mi posición": "My position", "Activa una o varias categorías para verlas en el mapa.": "Turn on one or more categories to see them on the map.", "Resultados": "Results", "Recientes": "Recent", "Países": "Countries", "Géneros": "Genres", "Reguetón": "Reggaeton", "Latina": "Latin", "Noticias": "News", "Tertulia": "Talk", "Clásica": "Classical", "Años 80": "80s", "Aún no has escuchado ninguna emisora.": "You haven’t listened to any station yet.", "No hay emisoras de este género en este país.": "No stations of this genre in this country.", "República Dominicana": "Dominican Republic", "Reino Unido": "United Kingdom", "Francia": "France", "Italia": "Italy", "Aún no hay lugares guardados. Cada vez que aparques, el anterior pasará aquí.": "No saved places yet. Each time you park, the previous spot moves here.", "Opciones": "Options", "Tu asistente de aparcamiento y movilidad": "Your parking and mobility assistant", "Emisoras de todo el mundo": "Stations from around the world", "Buscar emisora, país o género": "Search station, country or genre", "Públicos y privados": "Public and private", "Precios y estaciones": "Prices and stations", "Bicis y motos": "Bikes and motorbikes", "Aparcabicis y aparcamotos": "Bike and motorbike parking", "Tu coche está en": "Your car is at", "Todos": "All", "Más opciones": "More options", "Categorías": "Categories", "Preferencias": "Preferences", "Acerca de": "About", "Versión 2.0.0 (beta)": "Version 2.0.0 (beta)", "Al aparcar, pulsa MiParking y recordaremos dónde está tu vehículo.": "When you park, tap MiParking and we'll remember where your car is.", "Escucha emisoras de cualquier país": "Listen to stations from any country", "Más servicios": "More services", "Cerca": "Near", "Media": "Mid", "Lejos": "Far", "Distancia": "Distance", "Camiones": "Trucks", "Caravanas": "Campers", "Bicis": "Bikes", "Motos": "Motorbikes", "Carga eléctrica": "EV charging", "Parkings para camiones": "Truck parking", "Caravanas y autocaravanas": "Caravans and motorhomes", "Aparcabicis y bici compartida": "Bike racks and bike share", "Parkings de motos": "Motorbike parking", "Puntos de carga eléctrica": "EV charging points", "Parking de camiones": "Truck parking", "Área de autocaravanas": "Motorhome area", "Aparcabicis": "Bike rack", "Parking de motos": "Motorbike parking", "Punto de carga": "Charging point", "Lavado de coches": "Car wash", "Lavado de camiones": "Truck wash", "Apto para camiones": "Suitable for trucks", "Con personal": "Staffed", "Túnel automático": "Automatic tunnel", "Bici compartida": "Bike share", "Vaciado de aguas": "Waste water dump", "Camping": "Campsite", "Cubierto": "Covered", "Cómo llegar": "Get directions", "Aparcar aquí": "Park here", "1 sitio en el mapa. Toca el icono para ver detalles.": "1 place on the map. Tap the icon for details.", "Buscando cerca…": "Searching nearby…", "Ocultar del mapa": "Hide from map", "No se pudo consultar ahora. Inténtalo en un momento.": "Couldn’t load results right now. Try again in a moment.", "No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.": "Nothing found in this area. Move the map and search again.", "Datos de OpenStreetMap, aportados por voluntarios. Puede faltar algún sitio.": "Data from OpenStreetMap, added by volunteers. Some places may be missing."};
 const WD = { lun: 'Mon', mar: 'Tue', 'mié': 'Wed', jue: 'Thu', vie: 'Fri', 'sáb': 'Sat', dom: 'Sun' };
 const MO = { ene: 'Jan', feb: 'Feb', mar: 'Mar', abr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', sept: 'Sep', sep: 'Sep', oct: 'Oct', nov: 'Nov', dic: 'Dec' };
 const date = t => t.replace(/^(lun|mar|mié|jue|vie|sáb|dom)\.?, (\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)\.?,? ?/, (m, w, d, mo) => WD[w] + ', ' + d + ' ' + MO[mo] + ', ');
@@ -1417,12 +1494,12 @@ try {
 const $ = id => document.getElementById(id);
 // Grupos de servicios: se usan en Inicio y en Filtros. Añadir uno nuevo = añadir una línea.
 const GRUPOS = [
-  { n: 'Parkings', d: 'Dónde aparcar el coche', ic: '🅿️', items: ['pk'] },
-  { n: 'Gasolineras', d: 'Con precios oficiales', ic: '⛽', items: ['gas'] },
-  { n: 'Camiones y caravanas', d: 'Parkings, lavado y áreas', ic: '🚛', items: ['truck', 'twash', 'camper'] },
-  { n: 'Lavado de coches', d: 'Túneles y boxes', ic: '🧽', items: ['wash'] },
-  { n: 'Bicicletas y motos', d: 'Aparcabicis, bici compartida y motos', ic: '🚲', items: ['bike', 'moto'] },
-  { n: 'Carga eléctrica', d: 'Puntos de recarga', ic: '⚡', items: ['ev'] }
+  { n: 'Parkings', d: 'Públicos y privados', t: 'pk', items: ['pk'] },
+  { n: 'Gasolineras', d: 'Precios y estaciones', t: 'gas', items: ['gas'] },
+  { n: 'Camiones y caravanas', d: 'Parkings, lavado y áreas', t: 'truck', items: ['truck', 'twash', 'camper'] },
+  { n: 'Lavado de coches', d: 'Túneles y boxes', t: 'wash', items: ['wash'] },
+  { n: 'Bicis y motos', d: 'Aparcabicis y aparcamotos', t: 'bike', items: ['bike', 'moto'] },
+  { n: 'Carga eléctrica', d: 'Puntos de recarga', t: 'ev', items: ['ev'] }
 ];
 const EXTRA = { pk: { n: 'Parkings', ic: '🅿️' }, gas: { n: 'Gasolineras', ic: '⛽' }, me: { n: 'Mi ubicación', ic: '📍' } };
 const info = k => EXTRA[k] || MPF.CAT[k];
@@ -1460,7 +1537,9 @@ $('locate').addEventListener('click', () => irA('mapa'));
 const vigilaCoche = () => { $('noCar').hidden = !$('spot').hidden; };
 new MutationObserver(vigilaCoche).observe($('spot'), { attributes: true, attributeFilter: ['hidden'] });
 vigilaCoche();
-$('svcGrid').innerHTML = GRUPOS.map((g, i) => '<button type="button" class="svc-c" data-g="' + i + '"><span class="svc-ic">' + g.ic + '</span><b>' + MP.esc(g.n) + '</b><small>' + MP.esc(g.d) + '</small></button>').join('');
+$('svcGrid').innerHTML = GRUPOS.map((g, i) => '<button type="button" class="svc-c" data-g="' + i + '"><span class="tile t-' + g.t + '"></span><b>' + MP.esc(g.n) + '</b><small>' + MP.esc(g.d) + '</small></button>').join('');
+$('noCar').addEventListener('click', () => $('park').click());
+$('carRow').addEventListener('click', () => { const ab = $('carMore').hidden; $('carMore').hidden = !ab; $('carRow').setAttribute('aria-expanded', ab ? 'true' : 'false'); });
 $('svcGrid').addEventListener('click', e => {
   const b = e.target.closest('.svc-c'); if (!b) return;
   irA('mapa');
@@ -1487,6 +1566,14 @@ const TODOS = GRUPOS.flatMap(g => g.items);
 const chip = k => '<button type="button" class="fchip" data-k="' + k + '"><span>' + info(k).ic + '</span>' + MP.esc(info(k).n) + '<em></em></button>';
 const CHIPS = TODOS.concat(['me']);
 $('fGroups').innerHTML = CHIPS.map(chip).join('');
+$('fGrid').innerHTML = GRUPOS.map((g, i) => '<button type="button" class="fg" data-g="' + i + '"><span class="tile t-' + g.t + '"></span><b>' + MP.esc(g.n) + '</b><i class="ck"></i><em></em></button>').join('');
+const grupoOn = g => g.items.some(activo);
+$('fGrid').addEventListener('click', e => {
+  const b = e.target.closest('.fg'); if (!b) return;
+  const g = GRUPOS[+b.dataset.g], on = !grupoOn(g);
+  g.items.forEach(k => poner(k, on));
+});
+$('fTodos').addEventListener('change', () => { const on = $('fTodos').checked; TODOS.forEach(k => poner(k, on)); if (!on) MP.say(''); });
 $('fTog').addEventListener('click', () => { const ab = $('fBody').hidden; $('fBody').hidden = !ab; $('fTog').setAttribute('aria-expanded', ab ? 'true' : 'false'); $('fTog').classList.toggle('on', ab); });
 const pinta = () => {
   let n = 0, total = 0;
@@ -1496,6 +1583,12 @@ const pinta = () => {
     b.querySelector('em').textContent = on && c ? c : '';
     if (on) n++; total += c;
   });
+  document.querySelectorAll('.fg').forEach(b => {
+    const g = GRUPOS[+b.dataset.g], on = grupoOn(g), c = g.items.reduce((t, k) => t + (activo(k) ? cuenta(k) : 0), 0);
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.querySelector('em').textContent = on && c ? c : '';
+  });
+  $('fTodos').checked = TODOS.every(activo);
   $('fBadge').textContent = n; $('fBadge').classList.toggle('on', n > 0);
   $('fCount').innerHTML = n ? '<span>' + (n === 1 ? '1 filtro activo' : n + ' filtros activos') + '</span>' + (total ? '<span class="dot">·</span><span>' + total + ' resultados</span>' : '') : '<span>Activa una o varias categorías para verlas en el mapa.</span>';
 };
@@ -1519,6 +1612,21 @@ new MutationObserver(() => {
 }).observe($('status'), { childList: true, characterData: true, subtree: true });
 
 // ---------- Ajustes ----------
+document.querySelectorAll('#v-ajustes .lr').forEach(r => r.addEventListener('click', () => {
+  const x = $(r.dataset.x), ab = x.hidden;
+  document.querySelectorAll('#v-ajustes .lx').forEach(o => { o.hidden = true; });
+  document.querySelectorAll('#v-ajustes .lr').forEach(o => o.classList.remove('on'));
+  x.hidden = !ab; r.classList.toggle('on', ab);
+}));
+const pintaValores = () => {
+  const en = document.documentElement.lang === 'en';
+  $('vLang').textContent = en ? 'English' : 'Español';
+  const fb = document.querySelector('#setFuel button[data-fuel="' + fuelGuardado() + '"]'); $('vFuel').textContent = fb ? fb.textContent : '';
+  const db = document.querySelector('#setDist button.on'); $('vDist').textContent = db ? db.textContent : '';
+  let n = 0; try { n = (JSON.parse(localStorage.getItem('aparque-v1')) || {}).hist.length || 0; } catch (e) {}
+  $('vHist').textContent = n ? String(n) : '';
+};
+document.addEventListener('click', () => setTimeout(pintaValores, 80));
 const marca = (sel, ok) => document.querySelectorAll(sel).forEach(b => b.classList.toggle('on', ok(b)));
 const pintaIdioma = () => marca('#setLang button', b => b.dataset.l === (document.documentElement.lang === 'en' ? 'en' : 'es'));
 $('setLang').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.l !== document.documentElement.lang) $('langBtn').click(); setTimeout(pintaIdioma, 50); });
@@ -1539,6 +1647,7 @@ const pintaHist = () => {
 };
 document.querySelector('#tabs button[data-v="ajustes"]').addEventListener('click', pintaHist);
 pintaHist();
+pintaValores();
 let wipeT = null;
 $('wipe').addEventListener('click', () => {
   const b = $('wipe');
