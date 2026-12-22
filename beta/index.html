@@ -641,6 +641,26 @@ body.en-radio.playing{padding-bottom:calc(var(--nav-h) + 12px + env(safe-area-in
 @media (max-width:370px){.rtabs button{font-size:12px!important;min-height:66px!important}.rlinks{grid-template-columns:1fr}.rb-tx{max-width:70%}}
 @media (min-width:700px){.rbanner{min-height:190px}.rb-tx{padding:28px}}
 
+/* =========== Taxi y VTC =========== */
+:root{--g-taxi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4h6l1 3'/%3E%3Cpath d='M5 17v2M19 17v2M3 17h18v-4l-2-5H5l-2 5z'/%3E%3Ccircle cx='7.5' cy='13.5' r='1'/%3E%3Ccircle cx='16.5' cy='13.5' r='1'/%3E%3C/svg%3E");--l-tel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'/%3E%3C/svg%3E");--l-back:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 6l-6 6 6 6'/%3E%3C/svg%3E")}
+.tile.t-taxi{--tc:linear-gradient(160deg,#374151,#111827);--g:var(--g-taxi);--tg:#FACC15}
+.taxi-card{border-color:rgb(250 204 21/.35)!important;background:linear-gradient(120deg,var(--deep) 0%,#3A3413 100%)!important}
+.taxi-card .rc-go{background:#FACC15}
+.fgrid .fg:nth-child(7){grid-column:1/-1;grid-template-columns:auto 1fr auto;justify-items:start;align-items:center;padding:10px 14px;gap:12px}
+.fgrid .fg:nth-child(7) b{min-height:0}
+.vt-row{display:flex;align-items:center;gap:8px}
+.vt-row .vt{margin:0}
+.back{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--deep);cursor:pointer;position:relative}
+.back::after{content:"";position:absolute;inset:11px;background:var(--text);-webkit-mask:var(--l-back) center/contain no-repeat;mask:var(--l-back) center/contain no-repeat}
+.tx-lead{margin:-4px 2px 0}
+a.tx-row{text-decoration:none}
+.lr .tx-logo{flex:0 0 44px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:-.02em;box-shadow:inset 0 0 0 1px rgb(255 255 255/.12)}
+.tx-go{font-style:normal;flex:none;font-size:14.5px!important;font-weight:700;color:var(--navy)!important;background:var(--teal);border-radius:999px;padding:8px 16px}
+.tx-go.tel{background:#22C55E;color:#06210F!important}
+.li.i-tel{--lic:var(--l-tel);background:#4ADE80}
+.tx-note{margin:0;padding:6px 16px 14px;font-size:13px}
+#taxiParadas{width:100%}
+
 </style>
 <style>
 /* Pantalla de entrada con el icono */
@@ -679,6 +699,63 @@ window.MPRadioMeta = function (s) {
   var gen = tags ? tags.charAt(0).toUpperCase() + tags.slice(1) : '';
   return '<em>' + esc(pais) + '</em>' + (gen ? ' · ' + esc(gen) : '');
 };
+</script>
+<script>
+/* Búsquedas en OpenStreetMap más rápidas y fiables:
+   - pregunta a dos servidores a la vez y usa el primero que responde,
+   - corta antes a los servidores saturados,
+   - recuerda los resultados 24 h en este móvil (misma zona = respuesta al instante). */
+window.MPOverpass = (function () {
+  var SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
+                 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+  var PREF = 'miparking-op:', TTL = 24 * 3600 * 1000, MAXC = 12, MAXB = 150000, mem = {};
+  var clave = function (q) { return q.replace(/(-?\d+\.\d{3})\d+/g, '$1'); };   // ~100 m: la misma zona usa el mismo resultado
+  var leer = function (k) {
+    if (mem[k] && Date.now() - mem[k].t < TTL) return mem[k].e;
+    try { var o = JSON.parse(localStorage.getItem(PREF + k)); if (o && Date.now() - o.t < TTL) { mem[k] = o; return o.e; } } catch (e) {}
+    return null;
+  };
+  var guardar = function (k, el) {
+    var o = { t: Date.now(), e: el }; mem[k] = o;
+    try {
+      if (JSON.stringify(o).length > MAXB) return;
+      var ks = Object.keys(localStorage).filter(function (x) { return x.indexOf(PREF) === 0; });
+      if (ks.length >= MAXC) ks.map(function (x) { var t = 0; try { t = JSON.parse(localStorage.getItem(x)).t; } catch (e) {} return [x, t]; })
+        .sort(function (a, b) { return a[1] - b[1]; }).slice(0, ks.length - MAXC + 1).forEach(function (x) { localStorage.removeItem(x[0]); });
+      var txt = JSON.stringify(o); if (txt.length > MAXB) return;   // no ocupar la memoria que necesita el coche y su foto
+      localStorage.setItem(PREF + k, txt);
+    } catch (e) { /* memoria llena: se queda solo en esta sesión */ }
+  };
+  var pide = function (url, q, ms, aborta) {
+    var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, ms);
+    aborta.push(ctl);
+    return fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(tm); if (!j || !Array.isArray(j.elements)) throw new Error('sin datos'); if (j.remark && /runtime error|timed out/i.test(j.remark) && !j.elements.length) throw new Error('timeout'); return j.elements; })
+      .catch(function (e) { clearTimeout(tm); throw e; });
+  };
+  var carrera = function (urls, q, ms) {
+    var aborta = [];
+    return new Promise(function (ok, ko) {
+      var fallos = 0;
+      urls.forEach(function (u) {
+        pide(u, q, ms, aborta).then(function (el) { aborta.forEach(function (c) { try { c.abort(); } catch (e) {} }); ok(el); })
+          .catch(function () { if (++fallos === urls.length) ko(new Error('sin servidor')); });
+      });
+    });
+  };
+  var inicio = 0;   // reparte la carga: cada búsqueda empieza por un par distinto
+  return function (q, ms, aviso) {
+    var k = clave(q), c = leer(k);
+    if (c) return Promise.resolve(c);
+    ms = ms || 15000;
+    var a = SERVERS.slice(inicio).concat(SERVERS.slice(0, inicio)); inicio = (inicio + 1) % 2;
+    return carrera(a.slice(0, 2), q, ms)
+      .catch(function () { if (aviso) aviso(); return carrera(a.slice(2), q, ms + 7000); })
+      .catch(function () { if (aviso) aviso(); return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return carrera(a.slice(0, 2), q, ms + 7000); }); })
+      .then(function (el) { guardar(k, el); return el; });
+  };
+})();
 </script>
 </head>
 <body>
@@ -741,6 +818,7 @@ window.MPRadioMeta = function (s) {
     <button class="big" id="park">MiParking</button>
     <div class="sec-t i-grid">Servicios para tu movilidad</div>
     <div class="svc" id="svcGrid"></div>
+    <button class="radio-card taxi-card" id="goTaxi" type="button"><span class="tile t-taxi"></span><span class="rc-tx"><b>Taxi y VTC</b><small>Uber, Cabify, Bolt y radio taxi</small></span><span class="rc-go"></span></button>
     <button class="radio-card" id="goRadio" type="button"><span class="tile t-radio"></span><span class="rc-tx"><b>Radios del mundo</b><small>Escucha emisoras de cualquier país</small></span><span class="rc-go"></span></button>
     <section class="card" id="histBox" hidden>
     <h2>Últimos lugares</h2>
@@ -822,6 +900,20 @@ window.MPRadioMeta = function (s) {
   </div>
 
   <!-- ============ AJUSTES ============ -->
+  <div class="view" id="v-taxi">
+    <div class="vt-row"><button type="button" class="back" id="taxiBack" aria-label="Volver"></button><h1 class="vt">Taxi y VTC</h1></div>
+    <p class="sub tx-lead">Pide un coche con tu app favorita o llama a un radio taxi. MiParking solo te lleva a ellos: el precio y el viaje los gestiona cada compañía.</p>
+    <section class="lg">
+      <div class="lg-t">Pedir con una app</div>
+      <div id="vtcList"></div>
+    </section>
+    <section class="lg" id="radioTaxi">
+      <div class="lg-t" id="rtTit">Radio taxi en Sevilla</div>
+      <div id="rtList"></div>
+      <p class="sub tx-note" id="rtNota">Teléfonos de la web oficial de turismo de Sevilla (visitasevilla.es).</p>
+    </section>
+    <button type="button" class="btn go" id="taxiParadas">Paradas de taxi cerca de mí</button>
+  </div>
   <div class="view" id="v-ajustes">
     <h1 class="vt i-set">Ajustes</h1>
     <section class="lg">
@@ -884,7 +976,7 @@ const fillAddr = async () => {
 };
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { cur: null, hist: [] }; } catch (e) { return { cur: null, hist: [] }; } };
 let data = load();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { say('No se pudo guardar (memoria llena). Prueba sin foto.'); } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { try { Object.keys(localStorage).filter(k => k.indexOf('miparking-op:') === 0).forEach(k => localStorage.removeItem(k)); localStorage.setItem(KEY, JSON.stringify(data)); } catch (e2) { say('No se pudo guardar (memoria llena). Prueba sin foto.'); } } };
 const say = t => { $('status').textContent = t; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtTime = ts => new Date(ts).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -1046,19 +1138,7 @@ const tagsHtml = (t, k) => {
 };
 const query = async (lat, lon) => {
   const q = '[out:json][timeout:25];nwr["amenity"="parking"](around:1500,' + lat.toFixed(5) + ',' + lon.toFixed(5) + ');out center tags 300;';
-  for (let round = 0; round < 2; round++) {
-    for (const url of SERVERS) {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
-      try {
-        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
-        if (res.ok) { const j = await res.json(); if (j && Array.isArray(j.elements)) { clearTimeout(tm); return j.elements; } }
-      } catch (e) { /* prueba el siguiente servidor */ }
-      clearTimeout(tm);
-    }
-    MP.say('El servidor de mapas está ocupado, reintentando…');
-    await new Promise(r => setTimeout(r, 2500));
-  }
-  throw new Error('sin servidor');
+  return MPOverpass(q, 15000, () => MP.say('El servidor de mapas está ocupado, reintentando…'));
 };
 $('pkFind').addEventListener('click', async () => {
   const btn = $('pkFind'); btn.disabled = true; MP.say('Buscando parkings cerca…');
@@ -1121,9 +1201,11 @@ const CAT = {
             q: p => 'nwr["amenity"="motorcycle_parking"]' + p + ';nwr["amenity"="parking"]["motorcycle"="designated"]' + p + ';',
             m: t => t.amenity === 'motorcycle_parking' || (t.amenity === 'parking' && t.motorcycle === 'designated') },
   ev:     { park: 1, t: 'Puntos de carga eléctrica', n: 'Carga eléctrica', ic: '⚡', c: '#EAB308', r: 4000, mode: 'driving', fb: 'Punto de carga',
-            q: p => 'nwr["amenity"="charging_station"]' + p + ';', m: t => t.amenity === 'charging_station' }
+            q: p => 'nwr["amenity"="charging_station"]' + p + ';', m: t => t.amenity === 'charging_station' },
+  taxi:   { t: 'Paradas de taxi', n: 'Paradas de taxi', ic: '🚕', c: '#334155', r: 1500, mode: 'walking', fb: 'Parada de taxi',
+            q: p => 'nwr["amenity"="taxi"]' + p + ';', m: t => t.amenity === 'taxi' }
 };
-const ORDEN = ['twash', 'truck', 'camper', 'wash', 'bike', 'moto', 'ev']; // twash antes que wash
+const ORDEN = ['twash', 'truck', 'camper', 'wash', 'bike', 'moto', 'ev', 'taxi']; // twash antes que wash
 const FACT = [1, 2.5, 5], MAXR = 100000, DKEY = 'miparking-distancia';
 let nivel = 0; try { nivel = +localStorage.getItem(DKEY) || 0; } catch (e) {}
 const activos = new Set();
@@ -1163,19 +1245,7 @@ const etiquetas = (t, k) => {
 const consulta = async (ks, lat, lon) => {
   const c = lat.toFixed(5) + ',' + lon.toFixed(5);
   const q = '[out:json][timeout:45];(' + ks.map(k => CAT[k].q('(around:' + radio(k) + ',' + c + ')')).join('') + ');out center tags 800;';
-  for (let round = 0; round < 2; round++) {
-    for (const url of SERVERS) {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 45000);
-      try {
-        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
-        if (res.ok) { const j = await res.json(); if (j && Array.isArray(j.elements)) { clearTimeout(tm); return j.elements; } }
-      } catch (e) { /* prueba el siguiente servidor */ }
-      clearTimeout(tm);
-    }
-    MP.say('El servidor de mapas está ocupado, reintentando…');
-    await new Promise(r => setTimeout(r, 2500));
-  }
-  throw new Error('sin servidor');
+  return MPOverpass(q, 30000, () => MP.say('El servidor de mapas está ocupado, reintentando…'));
 };
 const avisa = () => document.dispatchEvent(new CustomEvent('mp-filtros'));
 const limpiar = () => { if (layer) { layer.remove(); layer = null; } cuentas = {}; $('vehBox').hidden = true; };
@@ -1269,19 +1339,7 @@ const tags = t => {
 };
 const query = async (lat, lon) => {
   const q = '[out:json][timeout:25];nwr["amenity"="fuel"](around:3000,' + lat.toFixed(5) + ',' + lon.toFixed(5) + ');out center tags 100;';
-  for (let round = 0; round < 2; round++) {
-    for (const url of SERVERS) {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
-      try {
-        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
-        if (res.ok) { const j = await res.json(); if (j && Array.isArray(j.elements)) { clearTimeout(tm); return j.elements; } }
-      } catch (e) { /* prueba el siguiente servidor */ }
-      clearTimeout(tm);
-    }
-    MP.say('El servidor de mapas está ocupado, reintentando…');
-    await new Promise(r => setTimeout(r, 2500));
-  }
-  throw new Error('sin servidor');
+  return MPOverpass(q, 15000, () => MP.say('El servidor de mapas está ocupado, reintentando…'));
 };
 // ---------- Precios oficiales (precios.json, actualizado cada hora) ----------
 const FKEY = 'miparking-combustible';
@@ -1522,7 +1580,7 @@ showTab('fav');
 </script>
 <script>
 {
-const D = {"Aparca, marca y olvídate.": "Park, tap and forget it.", "Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.": "Tap MiParking when you park and you’ll see your car on this map.", "MiParking (nuevo sitio)": "MiParking (new spot)", "Parkings cerca de aquí": "Parking near me", "Parkings en esta zona": "Parking in this area", "Gasolineras cerca": "Petrol stations near me", "Gasolineras en esta zona": "Petrol stations in this area", "Tu coche está en": "Your car is at", "Cómo llegar andando": "Walk there", "Dónde estoy yo": "Where am I", "Más opciones": "More options", "Nota · foto · zona azul": "Note · photo · parking zone", "Nota (calle, número, planta, color de zona…)": "Note (street, number, level, zone colour…)", "Ej.: zona azul, frente a la farmacia": "E.g. blue zone, opposite the pharmacy", "Hacer foto del sitio": "Take a photo of the spot", "Zona MAR, azul o verde:": "MAR, blue or green zone:", "MAR 1 h": "MAR 1 h", "Azul 2 h": "Blue 2 h", "Verde 3 h": "Green 3 h", "Quitar": "Clear", "Ya recogí el coche": "I’ve picked up the car", "Dónde aparcar": "Where to park", "De pago": "Paid", "Gratis": "Free", "Subterráneo o edificio": "Underground or multi-storey", "Subterráneo": "Underground", "Edificio": "Multi-storey", "Ocultar parkings": "Hide parking", "Ocultar gasolineras": "Hide petrol stations", "Parking subterráneo": "Underground car park", "Parking en edificio": "Multi-storey car park", "Aparcamiento": "Car park", "Gasolinera": "Petrol station", "Ir en coche": "Drive there", "Ir": "Go", "Ver": "View", "Abierto 24 h": "Open 24 h", "Abierta 24 h": "Open 24 h", "Diésel": "Diesel", "Gasolina 95": "Petrol 95", "Gasolina 98": "Petrol 98", "Más barata": "Cheapest", "€/litro": "€/litre", "GLP": "LPG", "Autoservicio": "Self-service", "Radio": "Radio", "Favoritas": "Favourites", "Populares": "Popular", "Buscar": "Search", "Todo el mundo": "Whole world", "Perú": "Peru", "España": "Spain", "México": "Mexico", "Estados Unidos": "United States", "Nombre de la emisora": "Station name", "Escuchar": "Play", "Pausar": "Pause", "Favorita": "Favourite", "Cerrar radio": "Close radio", "País": "Country", "Conectando…": "Connecting…", "En directo": "Live", "En pausa": "Paused", "Cargando…": "Loading…", "Buscando…": "Searching…", "Esta emisora no responde. Prueba otra.": "This station isn’t responding. Try another one.", "Aún no tienes favoritas. Busca una emisora y toca la estrella.": "No favourites yet. Search for a station and tap the star.", "Escribe el nombre de una emisora.": "Type a station name.", "No encontré emisoras con ese nombre.": "No stations found with that name.", "No hay emisoras disponibles para este país.": "No stations available for this country.", "No se pudo conectar con el directorio de radios. Inténtalo en un momento.": "Couldn’t reach the radio directory. Try again in a moment.", "Preparando tus emisoras favoritas…": "Setting up your favourite stations…", "Cargando las más escuchadas del país…": "Loading the most popular stations…", "Últimos sitios": "Recent spots", "Cerca de ti": "Near you", "Los datos se guardan solo en este móvil. Para que funcione, permite el acceso a la ubicación cuando lo pida.": "Your data is stored only on this phone. Allow location access when asked so the app can work.", "Buscando tu posición…": "Finding your location…", "Guardado. ¡Ya puedes olvidarte!": "Saved. You can forget about it now!", "Siguiendo tu posición…": "Tracking your location…", "Foto guardada.": "Photo saved.", "Hecho. La próxima vez, pulsa MiParking.": "Done. Next time, tap MiParking.", "Buscando parkings cerca…": "Looking for parking nearby…", "Buscando gasolineras cerca…": "Looking for petrol stations nearby…", "El servidor de mapas está ocupado, reintentando…": "The map server is busy, retrying…", "No encontré aparcamientos en esta zona. Mueve el mapa y vuelve a buscar.": "No parking found here. Move the map and search again.", "No encontré gasolineras en esta zona.": "No petrol stations found in this area.", "No hay gasolineras en esta zona.": "No petrol stations in this area.", "No hay parkings con nombre cerca. Mira los iconos del mapa.": "No named car parks nearby. Check the icons on the map.", "No se pudo consultar los parkings ahora. Inténtalo en un momento.": "Couldn’t load parking right now. Try again in a moment.", "No se pudo consultar las gasolineras ahora. Inténtalo en un momento.": "Couldn’t load petrol stations right now. Try again in a moment.", "Has bloqueado la ubicación. Actívala en los permisos del navegador para esta página.": "Location is blocked. Turn it on in your browser’s permissions for this page.", "El GPS tarda en responder. Sal a cielo abierto y vuelve a intentarlo.": "GPS is slow to respond. Move to open sky and try again.", "No se pudo obtener la ubicación.": "Couldn’t get your location.", "Este navegador no da la ubicación.": "This browser can’t provide your location.", "No se pudo guardar (memoria llena). Prueba sin foto.": "Couldn’t save (storage full). Try without a photo.", "Buscando el nombre de la calle…": "Looking up the street name…", "No se pudo cargar el mapa. Usa \"Cómo llegar andando\".": "The map couldn’t load. Use “Walk there”.", "Agrandar mapa": "Enlarge map", "Reducir mapa": "Shrink map", "Foto del sitio donde aparcaste": "Photo of where you parked", "Mi coche": "My car", "Al aparcar, pulsa MiParking y guardaremos dónde está tu coche y a qué hora.": "When you park, tap MiParking and we’ll save where your car is and when.", "Servicios para tu movilidad": "Services for getting around", "Radios del mundo": "World radio", "Favoritas, países y géneros": "Favourites, countries and genres", "Últimos lugares": "Recent places", "Filtros del mapa": "Map filters", "Distancia": "Distance", "Seleccionar todos": "Select all", "Desmarcar todos": "Clear all", "Inicio": "Home", "Mapa": "Map", "Ajustes": "Settings", "Navegación": "Navigation", "Idioma": "Language", "Combustible preferido": "Preferred fuel", "Se usa para mostrar el precio en las gasolineras.": "Used to show prices at petrol stations.", "Distancia de búsqueda": "Search distance", "Radio para camiones, caravanas, lavados, bicis, motos y carga.": "Range for trucks, campers, washes, bikes, motorbikes and charging.", "Mis lugares": "My places", "Ayuda y soporte": "Help and support", "Guardar el coche:": "Save your car:", "pulsa MiParking al aparcar, mejor fuera del coche y al aire libre.": "tap MiParking when you park, ideally outside the car in the open.", "Volver:": "Get back:", "en Inicio, «Cómo llegar andando».": "in Home, “Walk there”.", "Buscar servicios:": "Find services:", "elige una categoría en Inicio o activa filtros en Mapa.": "pick a category in Home or turn on filters in Map.", "Aparcar en un sitio encontrado:": "Park at a place you found:", "al llegar, pulsa «Aparcar aquí».": "when you arrive, tap “Park here”.", "Escribir a soporte": "Email support", "Privacidad y datos": "Privacy and data", "MiParking no tiene cuentas ni guarda nada en servidores: tu coche, tus lugares y tus favoritas se quedan solo en este móvil.": "MiParking has no accounts and stores nothing on servers: your car, places and favourites stay on this phone only.", "Borrar mis datos": "Delete my data", "Pulsa otra vez para borrar todo": "Tap again to delete everything", "Información de la aplicación": "About the app", "Mapas: © OpenStreetMap. Precios de carburante: Ministerio para la Transición Ecológica. Radios: Radio-Browser.": "Maps: © OpenStreetMap. Fuel prices: Spanish Ministry for the Ecological Transition. Radio: Radio-Browser.", "Parkings": "Parking", "Dónde aparcar el coche": "Where to park the car", "Gasolineras": "Petrol stations", "Con precios oficiales": "With official prices", "Camiones y caravanas": "Trucks and campers", "Parkings, lavado y áreas": "Parking, wash and areas", "Túneles y boxes": "Tunnels and bays", "Bicicletas y motos": "Bikes and motorbikes", "Aparcabicis, bici compartida y motos": "Bike racks, bike share and motorbikes", "Puntos de recarga": "Charging points", "Mi ubicación": "My location", "Mi posición": "My position", "Activa una o varias categorías para verlas en el mapa.": "Turn on one or more categories to see them on the map.", "Resultados": "Results", "Recientes": "Recent", "Países": "Countries", "Géneros": "Genres", "Reguetón": "Reggaeton", "Latina": "Latin", "Noticias": "News", "Tertulia": "Talk", "Clásica": "Classical", "Años 80": "80s", "Aún no has escuchado ninguna emisora.": "You haven’t listened to any station yet.", "No hay emisoras de este género en este país.": "No stations of this genre in this country.", "República Dominicana": "Dominican Republic", "Reino Unido": "United Kingdom", "Francia": "France", "Italia": "Italy", "Aún no hay lugares guardados. Cada vez que aparques, el anterior pasará aquí.": "No saved places yet. Each time you park, the previous spot moves here.", "Opciones": "Options", "Tu asistente de aparcamiento y movilidad": "Your parking and mobility assistant", "Emisoras de todo el mundo": "Stations from around the world", "Buscar emisora, país o género": "Search station, country or genre", "Públicos y privados": "Public and private", "Precios y estaciones": "Prices and stations", "Bicis y motos": "Bikes and motorbikes", "Aparcabicis y aparcamotos": "Bike and motorbike parking", "Tu coche está en": "Your car is at", "Todos": "All", "Más opciones": "More options", "Categorías": "Categories", "Preferencias": "Preferences", "Acerca de": "About", "Versión 2.0.0 (beta)": "Version 2.0.0 (beta)", "Al aparcar, pulsa MiParking y recordaremos dónde está tu vehículo.": "When you park, tap MiParking and we'll remember where your car is.", "Escucha emisoras de cualquier país": "Listen to stations from any country", "Más servicios": "More services", "Cerca": "Near", "Media": "Mid", "Lejos": "Far", "Distancia": "Distance", "Camiones": "Trucks", "Caravanas": "Campers", "Bicis": "Bikes", "Motos": "Motorbikes", "Carga eléctrica": "EV charging", "Parkings para camiones": "Truck parking", "Caravanas y autocaravanas": "Caravans and motorhomes", "Aparcabicis y bici compartida": "Bike racks and bike share", "Parkings de motos": "Motorbike parking", "Puntos de carga eléctrica": "EV charging points", "Parking de camiones": "Truck parking", "Área de autocaravanas": "Motorhome area", "Aparcabicis": "Bike rack", "Parking de motos": "Motorbike parking", "Punto de carga": "Charging point", "Lavado de coches": "Car wash", "Lavado de camiones": "Truck wash", "Apto para camiones": "Suitable for trucks", "Con personal": "Staffed", "Túnel automático": "Automatic tunnel", "Bici compartida": "Bike share", "Vaciado de aguas": "Waste water dump", "Camping": "Campsite", "Cubierto": "Covered", "Cómo llegar": "Get directions", "Aparcar aquí": "Park here", "1 sitio en el mapa. Toca el icono para ver detalles.": "1 place on the map. Tap the icon for details.", "Buscando cerca…": "Searching nearby…", "Ocultar del mapa": "Hide from map", "No se pudo consultar ahora. Inténtalo en un momento.": "Couldn’t load results right now. Try again in a moment.", "No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.": "Nothing found in this area. Move the map and search again.", "Datos de OpenStreetMap, aportados por voluntarios. Puede faltar algún sitio.": "Data from OpenStreetMap, added by volunteers. Some places may be missing."};
+const D = {"Aparca, marca y olvídate.": "Park, tap and forget it.", "Pulsa MiParking al aparcar y aquí verás tu coche en el mapa.": "Tap MiParking when you park and you’ll see your car on this map.", "MiParking (nuevo sitio)": "MiParking (new spot)", "Parkings cerca de aquí": "Parking near me", "Parkings en esta zona": "Parking in this area", "Gasolineras cerca": "Petrol stations near me", "Gasolineras en esta zona": "Petrol stations in this area", "Tu coche está en": "Your car is at", "Cómo llegar andando": "Walk there", "Dónde estoy yo": "Where am I", "Más opciones": "More options", "Nota · foto · zona azul": "Note · photo · parking zone", "Nota (calle, número, planta, color de zona…)": "Note (street, number, level, zone colour…)", "Ej.: zona azul, frente a la farmacia": "E.g. blue zone, opposite the pharmacy", "Hacer foto del sitio": "Take a photo of the spot", "Zona MAR, azul o verde:": "MAR, blue or green zone:", "MAR 1 h": "MAR 1 h", "Azul 2 h": "Blue 2 h", "Verde 3 h": "Green 3 h", "Quitar": "Clear", "Ya recogí el coche": "I’ve picked up the car", "Dónde aparcar": "Where to park", "De pago": "Paid", "Gratis": "Free", "Subterráneo o edificio": "Underground or multi-storey", "Subterráneo": "Underground", "Edificio": "Multi-storey", "Ocultar parkings": "Hide parking", "Ocultar gasolineras": "Hide petrol stations", "Parking subterráneo": "Underground car park", "Parking en edificio": "Multi-storey car park", "Aparcamiento": "Car park", "Gasolinera": "Petrol station", "Ir en coche": "Drive there", "Ir": "Go", "Ver": "View", "Abierto 24 h": "Open 24 h", "Abierta 24 h": "Open 24 h", "Diésel": "Diesel", "Gasolina 95": "Petrol 95", "Gasolina 98": "Petrol 98", "Más barata": "Cheapest", "€/litro": "€/litre", "GLP": "LPG", "Autoservicio": "Self-service", "Radio": "Radio", "Favoritas": "Favourites", "Populares": "Popular", "Buscar": "Search", "Todo el mundo": "Whole world", "Perú": "Peru", "España": "Spain", "México": "Mexico", "Estados Unidos": "United States", "Nombre de la emisora": "Station name", "Escuchar": "Play", "Pausar": "Pause", "Favorita": "Favourite", "Cerrar radio": "Close radio", "País": "Country", "Conectando…": "Connecting…", "En directo": "Live", "En pausa": "Paused", "Cargando…": "Loading…", "Buscando…": "Searching…", "Esta emisora no responde. Prueba otra.": "This station isn’t responding. Try another one.", "Aún no tienes favoritas. Busca una emisora y toca la estrella.": "No favourites yet. Search for a station and tap the star.", "Escribe el nombre de una emisora.": "Type a station name.", "No encontré emisoras con ese nombre.": "No stations found with that name.", "No hay emisoras disponibles para este país.": "No stations available for this country.", "No se pudo conectar con el directorio de radios. Inténtalo en un momento.": "Couldn’t reach the radio directory. Try again in a moment.", "Preparando tus emisoras favoritas…": "Setting up your favourite stations…", "Cargando las más escuchadas del país…": "Loading the most popular stations…", "Últimos sitios": "Recent spots", "Cerca de ti": "Near you", "Los datos se guardan solo en este móvil. Para que funcione, permite el acceso a la ubicación cuando lo pida.": "Your data is stored only on this phone. Allow location access when asked so the app can work.", "Buscando tu posición…": "Finding your location…", "Guardado. ¡Ya puedes olvidarte!": "Saved. You can forget about it now!", "Siguiendo tu posición…": "Tracking your location…", "Foto guardada.": "Photo saved.", "Hecho. La próxima vez, pulsa MiParking.": "Done. Next time, tap MiParking.", "Buscando parkings cerca…": "Looking for parking nearby…", "Buscando gasolineras cerca…": "Looking for petrol stations nearby…", "El servidor de mapas está ocupado, reintentando…": "The map server is busy, retrying…", "No encontré aparcamientos en esta zona. Mueve el mapa y vuelve a buscar.": "No parking found here. Move the map and search again.", "No encontré gasolineras en esta zona.": "No petrol stations found in this area.", "No hay gasolineras en esta zona.": "No petrol stations in this area.", "No hay parkings con nombre cerca. Mira los iconos del mapa.": "No named car parks nearby. Check the icons on the map.", "No se pudo consultar los parkings ahora. Inténtalo en un momento.": "Couldn’t load parking right now. Try again in a moment.", "No se pudo consultar las gasolineras ahora. Inténtalo en un momento.": "Couldn’t load petrol stations right now. Try again in a moment.", "Has bloqueado la ubicación. Actívala en los permisos del navegador para esta página.": "Location is blocked. Turn it on in your browser’s permissions for this page.", "El GPS tarda en responder. Sal a cielo abierto y vuelve a intentarlo.": "GPS is slow to respond. Move to open sky and try again.", "No se pudo obtener la ubicación.": "Couldn’t get your location.", "Este navegador no da la ubicación.": "This browser can’t provide your location.", "No se pudo guardar (memoria llena). Prueba sin foto.": "Couldn’t save (storage full). Try without a photo.", "Buscando el nombre de la calle…": "Looking up the street name…", "No se pudo cargar el mapa. Usa \"Cómo llegar andando\".": "The map couldn’t load. Use “Walk there”.", "Agrandar mapa": "Enlarge map", "Reducir mapa": "Shrink map", "Foto del sitio donde aparcaste": "Photo of where you parked", "Mi coche": "My car", "Al aparcar, pulsa MiParking y guardaremos dónde está tu coche y a qué hora.": "When you park, tap MiParking and we’ll save where your car is and when.", "Servicios para tu movilidad": "Services for getting around", "Radios del mundo": "World radio", "Favoritas, países y géneros": "Favourites, countries and genres", "Últimos lugares": "Recent places", "Filtros del mapa": "Map filters", "Distancia": "Distance", "Seleccionar todos": "Select all", "Desmarcar todos": "Clear all", "Inicio": "Home", "Mapa": "Map", "Ajustes": "Settings", "Navegación": "Navigation", "Idioma": "Language", "Combustible preferido": "Preferred fuel", "Se usa para mostrar el precio en las gasolineras.": "Used to show prices at petrol stations.", "Distancia de búsqueda": "Search distance", "Radio para camiones, caravanas, lavados, bicis, motos y carga.": "Range for trucks, campers, washes, bikes, motorbikes and charging.", "Mis lugares": "My places", "Ayuda y soporte": "Help and support", "Guardar el coche:": "Save your car:", "pulsa MiParking al aparcar, mejor fuera del coche y al aire libre.": "tap MiParking when you park, ideally outside the car in the open.", "Volver:": "Get back:", "en Inicio, «Cómo llegar andando».": "in Home, “Walk there”.", "Buscar servicios:": "Find services:", "elige una categoría en Inicio o activa filtros en Mapa.": "pick a category in Home or turn on filters in Map.", "Aparcar en un sitio encontrado:": "Park at a place you found:", "al llegar, pulsa «Aparcar aquí».": "when you arrive, tap “Park here”.", "Escribir a soporte": "Email support", "Privacidad y datos": "Privacy and data", "MiParking no tiene cuentas ni guarda nada en servidores: tu coche, tus lugares y tus favoritas se quedan solo en este móvil.": "MiParking has no accounts and stores nothing on servers: your car, places and favourites stay on this phone only.", "Borrar mis datos": "Delete my data", "Pulsa otra vez para borrar todo": "Tap again to delete everything", "Información de la aplicación": "About the app", "Mapas: © OpenStreetMap. Precios de carburante: Ministerio para la Transición Ecológica. Radios: Radio-Browser.": "Maps: © OpenStreetMap. Fuel prices: Spanish Ministry for the Ecological Transition. Radio: Radio-Browser.", "Parkings": "Parking", "Dónde aparcar el coche": "Where to park the car", "Gasolineras": "Petrol stations", "Con precios oficiales": "With official prices", "Camiones y caravanas": "Trucks and campers", "Parkings, lavado y áreas": "Parking, wash and areas", "Túneles y boxes": "Tunnels and bays", "Bicicletas y motos": "Bikes and motorbikes", "Aparcabicis, bici compartida y motos": "Bike racks, bike share and motorbikes", "Puntos de recarga": "Charging points", "Mi ubicación": "My location", "Mi posición": "My position", "Activa una o varias categorías para verlas en el mapa.": "Turn on one or more categories to see them on the map.", "Resultados": "Results", "Recientes": "Recent", "Países": "Countries", "Géneros": "Genres", "Reguetón": "Reggaeton", "Latina": "Latin", "Noticias": "News", "Tertulia": "Talk", "Clásica": "Classical", "Años 80": "80s", "Aún no has escuchado ninguna emisora.": "You haven’t listened to any station yet.", "No hay emisoras de este género en este país.": "No stations of this genre in this country.", "República Dominicana": "Dominican Republic", "Reino Unido": "United Kingdom", "Francia": "France", "Italia": "Italy", "Aún no hay lugares guardados. Cada vez que aparques, el anterior pasará aquí.": "No saved places yet. Each time you park, the previous spot moves here.", "Opciones": "Options", "Tu asistente de aparcamiento y movilidad": "Your parking and mobility assistant", "Emisoras de todo el mundo": "Stations from around the world", "Buscar emisora, país o género": "Search station, country or genre", "Públicos y privados": "Public and private", "Precios y estaciones": "Prices and stations", "Bicis y motos": "Bikes and motorbikes", "Aparcabicis y aparcamotos": "Bike and motorbike parking", "Tu coche está en": "Your car is at", "Todos": "All", "Más opciones": "More options", "Categorías": "Categories", "Preferencias": "Preferences", "Acerca de": "About", "Versión 2.0.0 (beta)": "Version 2.0.0 (beta)", "Al aparcar, pulsa MiParking y recordaremos dónde está tu vehículo.": "When you park, tap MiParking and we'll remember where your car is.", "Escucha emisoras de cualquier país": "Listen to stations from any country", "Taxi y VTC": "Taxi and ride-hailing", "Uber, Cabify, Bolt y radio taxi": "Uber, Cabify, Bolt and radio taxi", "Pide un coche con tu app favorita o llama a un radio taxi. MiParking solo te lleva a ellos: el precio y el viaje los gestiona cada compañía.": "Book a ride with your favourite app or call a radio taxi. MiParking just takes you there: each company handles the price and the trip.", "Pedir con una app": "Book with an app", "Radio taxi en Sevilla": "Radio taxi in Seville", "Teléfonos de la web oficial de turismo de Sevilla (visitasevilla.es).": "Phone numbers from Seville's official tourism website (visitasevilla.es).", "Estos teléfonos son de Sevilla. Fuera de Sevilla, usa las apps o las paradas de taxi del mapa.": "These numbers are for Seville. Elsewhere, use the apps or the taxi ranks on the map.", "Paradas de taxi cerca de mí": "Taxi ranks near me", "Paradas de taxi": "Taxi ranks", "Parada de taxi": "Taxi rank", "Abre la app con tu ubicación como recogida": "Opens the app with your location as pickup", "Abre o instala la app": "Open or install the app", "Pedir": "Book", "Abrir": "Open", "Llamar": "Call", "Taxi adaptado (personas con discapacidad)": "Accessible taxi (wheelchair users)", "RADIOS DEL MUNDO": "WORLD RADIO", "Escucha tus emisoras favoritas donde estés.": "Listen to your favourite stations wherever you are.", "Mis favoritas": "My favourites", "Escuchadas recientemente": "Recently played", "Resultados de la búsqueda": "Search results", "También puedes escuchar en": "You can also listen on", "Música y pódcasts": "Music and podcasts", "Canciones y vídeos": "Songs and videos", "En vivo": "Live", "Volver": "Back", "Más servicios": "More services", "Cerca": "Near", "Media": "Mid", "Lejos": "Far", "Distancia": "Distance", "Camiones": "Trucks", "Caravanas": "Campers", "Bicis": "Bikes", "Motos": "Motorbikes", "Carga eléctrica": "EV charging", "Parkings para camiones": "Truck parking", "Caravanas y autocaravanas": "Caravans and motorhomes", "Aparcabicis y bici compartida": "Bike racks and bike share", "Parkings de motos": "Motorbike parking", "Puntos de carga eléctrica": "EV charging points", "Parking de camiones": "Truck parking", "Área de autocaravanas": "Motorhome area", "Aparcabicis": "Bike rack", "Parking de motos": "Motorbike parking", "Punto de carga": "Charging point", "Lavado de coches": "Car wash", "Lavado de camiones": "Truck wash", "Apto para camiones": "Suitable for trucks", "Con personal": "Staffed", "Túnel automático": "Automatic tunnel", "Bici compartida": "Bike share", "Vaciado de aguas": "Waste water dump", "Camping": "Campsite", "Cubierto": "Covered", "Cómo llegar": "Get directions", "Aparcar aquí": "Park here", "1 sitio en el mapa. Toca el icono para ver detalles.": "1 place on the map. Tap the icon for details.", "Buscando cerca…": "Searching nearby…", "Ocultar del mapa": "Hide from map", "No se pudo consultar ahora. Inténtalo en un momento.": "Couldn’t load results right now. Try again in a moment.", "No encontré sitios en esta zona. Mueve el mapa y vuelve a buscar.": "Nothing found in this area. Move the map and search again.", "Datos de OpenStreetMap, aportados por voluntarios. Puede faltar algún sitio.": "Data from OpenStreetMap, added by volunteers. Some places may be missing."};
 const WD = { lun: 'Mon', mar: 'Tue', 'mié': 'Wed', jue: 'Thu', vie: 'Fri', 'sáb': 'Sat', dom: 'Sun' };
 const MO = { ene: 'Jan', feb: 'Feb', mar: 'Mar', abr: 'Apr', may: 'May', jun: 'Jun', jul: 'Jul', ago: 'Aug', sept: 'Sep', sep: 'Sep', oct: 'Oct', nov: 'Nov', dic: 'Dec' };
 const date = t => t.replace(/^(lun|mar|mié|jue|vie|sáb|dom)\.?, (\d{1,2}) (ene|feb|mar|abr|may|jun|jul|ago|sept?|oct|nov|dic)\.?,? ?/, (m, w, d, mo) => WD[w] + ', ' + d + ' ' + MO[mo] + ', ');
@@ -1621,7 +1679,8 @@ const GRUPOS = [
   { n: 'Camiones y caravanas', d: 'Parkings, lavado y áreas', t: 'truck', items: ['truck', 'twash', 'camper'] },
   { n: 'Lavado de coches', d: 'Túneles y boxes', t: 'wash', items: ['wash'] },
   { n: 'Bicis y motos', d: 'Aparcabicis y aparcamotos', t: 'bike', items: ['bike', 'moto'] },
-  { n: 'Carga eléctrica', d: 'Puntos de recarga', t: 'ev', items: ['ev'] }
+  { n: 'Carga eléctrica', d: 'Puntos de recarga', t: 'ev', items: ['ev'] },
+  { n: 'Paradas de taxi', d: '', t: 'taxi', items: ['taxi'], soloMapa: true }
 ];
 const EXTRA = { pk: { n: 'Parkings', ic: '🅿️' }, gas: { n: 'Gasolineras', ic: '⛽' }, me: { n: 'Mi ubicación', ic: '📍' } };
 const info = k => EXTRA[k] || MPF.CAT[k];
@@ -1659,7 +1718,7 @@ $('locate').addEventListener('click', () => irA('mapa'));
 const vigilaCoche = () => { $('noCar').hidden = !$('spot').hidden; };
 new MutationObserver(vigilaCoche).observe($('spot'), { attributes: true, attributeFilter: ['hidden'] });
 vigilaCoche();
-$('svcGrid').innerHTML = GRUPOS.map((g, i) => '<button type="button" class="svc-c" data-g="' + i + '"><span class="tile t-' + g.t + '"></span><b>' + MP.esc(g.n) + '</b><small>' + MP.esc(g.d) + '</small></button>').join('');
+$('svcGrid').innerHTML = GRUPOS.map((g, i) => g.soloMapa ? '' : '<button type="button" class="svc-c" data-g="' + i + '"><span class="tile t-' + g.t + '"></span><b>' + MP.esc(g.n) + '</b><small>' + MP.esc(g.d) + '</small></button>').join('');
 $('noCar').addEventListener('click', () => $('park').click());
 $('carRow').addEventListener('click', () => { const ab = $('carMore').hidden; $('carMore').hidden = !ab; $('carRow').setAttribute('aria-expanded', ab ? 'true' : 'false'); });
 $('svcGrid').addEventListener('click', e => {
@@ -1841,6 +1900,46 @@ if (audio && $('nowCard')) {
   const enRadio = () => document.body.classList.toggle('en-radio', vista.classList.contains('on'));
   new MutationObserver(enRadio).observe(vista, { attributes: true, attributeFilter: ['class'] });
   enRadio();
+}
+}
+</script>
+<script>
+/* Taxi y VTC: accesos a las apps y teléfonos de radio taxi comprobados (Sevilla) */
+{
+const $ = id => document.getElementById(id);
+if ($('v-taxi')) {
+  const android = /Android/i.test(navigator.userAgent), ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const tienda = (play, apple, web) => android ? 'https://play.google.com/store/apps/details?id=' + play : ios ? 'https://apps.apple.com/es/app/' + apple : web;
+  // Uber ofrece un enlace oficial que abre su app con tu ubicación como punto de recogida (o su web si no la tienes)
+  const VTC = [
+    { n: 'Uber', d: 'Abre la app con tu ubicación como recogida', c: '#000000', l: 'Uber', u: 'https://m.uber.com/ul/?action=setPickup&pickup=my_location', b: 'Pedir' },
+    { n: 'Cabify', d: 'Abre o instala la app', c: '#7145D6', l: 'C', u: tienda('com.cabify.rider', 'id476087442', 'https://cabify.com/es'), b: 'Abrir' },
+    { n: 'Bolt', d: 'Abre o instala la app', c: '#2A9D5C', l: 'B', u: tienda('ee.mtakso.client', 'id675033630', 'https://bolt.eu/es-es/cities/seville/'), b: 'Abrir' }
+  ];
+  // Fuente: visitasevilla.es (Ayuntamiento de Sevilla, turismo) — teléfonos de atención al cliente
+  const RT = [
+    { n: 'Radio Taxi Giralda', t: '+34954675555', v: '954 675 555' },
+    { n: 'Tele Taxi Sevilla', t: '+34954622222', v: '954 622 222' },
+    { n: 'Radio Taxi Sevilla', t: '+34954580000', v: '954 580 000' },
+    { n: 'Taxi adaptado (personas con discapacidad)', t: '+34954476060', v: '954 476 060' }
+  ];
+  $('vtcList').innerHTML = VTC.map(x => '<a class="lr tx-row" href="' + x.u + '" target="_blank" rel="noopener"><span class="tx-logo" style="background:' + x.c + '">' + x.l + '</span><span class="two">' + x.n + '<small>' + x.d + '</small></span><em class="tx-go">' + x.b + '</em></a>').join('');
+  $('rtList').innerHTML = RT.map(x => '<a class="lr tx-row" href="tel:' + x.t + '"><i class="li i-tel"></i><span class="two">' + x.n + '<small>' + x.v + '</small></span><em class="tx-go tel">Llamar</em></a>').join('');
+
+  // ¿Estás cerca de Sevilla? Si no, se avisa de que los teléfonos son de Sevilla
+  const SEV = [37.3891, -5.9845];
+  const lejos = (la, lo) => { const r = Math.PI / 180, x = (lo - SEV[1]) * r * Math.cos((la + SEV[0]) * r / 2), y = (la - SEV[0]) * r; return Math.sqrt(x * x + y * y) * 6371 > 40; };
+  const revisaZona = () => {
+    let p = null; try { const a = JSON.parse(localStorage.getItem('aparque-v1')) || {}; if (a.cur) p = [a.cur.lat, a.cur.lon]; } catch (e) {}
+    const fuera = p && lejos(p[0], p[1]);
+    $('rtNota').textContent = fuera
+      ? 'Estos teléfonos son de Sevilla. Fuera de Sevilla, usa las apps o las paradas de taxi del mapa.'
+      : 'Teléfonos de la web oficial de turismo de Sevilla (visitasevilla.es).';
+  };
+
+  $('goTaxi').addEventListener('click', () => { revisaZona(); irA('taxi'); });
+  $('taxiBack').addEventListener('click', () => irA('inicio'));
+  $('taxiParadas').addEventListener('click', () => { irA('mapa'); setTimeout(() => MPF.poner(['taxi'], true), 150); });
 }
 }
 </script>
