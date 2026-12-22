@@ -1191,5 +1191,15 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 </script>
+<script>
+/* El botón MiParking se oculta mientras haya resultados de búsqueda abiertos */
+{
+const cajas = ['vehBox', 'pkBox', 'gasBox'].map(id => document.getElementById(id));
+const revisa = () => { document.getElementById('park').hidden = cajas.some(c => c && !c.hidden); };
+const obs = new MutationObserver(revisa);
+cajas.forEach(c => c && obs.observe(c, { attributes: true, attributeFilter: ['hidden'] }));
+revisa();
+}
+</script>
 </body>
 </html>
