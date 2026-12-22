@@ -776,16 +776,25 @@ window.MPOverpass = (function () {
     });
   };
   var inicio = 0;   // reparte la carga: cada búsqueda empieza por un par distinto
+  // En fila: una consulta cada vez, para no pasar del límite de consultas simultáneas de los servidores
+  var cola = Promise.resolve(), pend = {};
   return function (q, ms, aviso) {
     var k = clave(q), c = leer(k);
     if (c) return Promise.resolve(c);
+    if (pend[k]) return pend[k];   // la misma consulta ya está en camino
+    var p = cola.then(function () { var c2 = leer(k); return c2 ? c2 : hacer(q, k, ms, aviso); });
+    cola = p.catch(function () {});
+    pend[k] = p; p.then(function () { delete pend[k]; }, function () { delete pend[k]; });
+    return p;
+  };
+  function hacer(q, k, ms, aviso) {
     ms = ms || 15000;
     var a = SERVERS.slice(inicio).concat(SERVERS.slice(0, inicio)); inicio = (inicio + 1) % 2;
     return carrera(a.slice(0, 2), q, ms)
       .catch(function () { if (aviso) aviso(); return carrera(a.slice(2), q, ms + 7000); })
       .catch(function () { if (aviso) aviso(); return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return carrera(a.slice(0, 2), q, ms + 7000); }); })
       .then(function (el) { guardar(k, el); return el; });
-  };
+  }
 })();
 </script>
 </head>
@@ -2060,6 +2069,15 @@ if ($('v-bus')) {
   const unicas = rels => { const v = {}, o = []; rels.forEach(t => { const k = (t.route || '') + '|' + (t.ref || t.name || ''); if (!v[k]) { v[k] = 1; o.push(t); } }); return o.sort(ordenRef); };
   const cargando = (id, t) => { $(id).innerHTML = '<p class="sub tx-note">' + t + '</p>'; };
 
+  // ---------- Datos propios (Sevilla): se descargan una vez y responden al instante ----------
+  const URL_LOCAL = (location.pathname.indexOf('/beta/') >= 0 ? '../' : '') + 'transporte-sevilla.json';
+  let local = null, localPromesa = null;
+  const cargaLocal = () => localPromesa || (localPromesa = fetch(URL_LOCAL, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => (local = j && j.lineas && j.lineas.length ? j : null)).catch(() => null));
+  const enZona = p => local && p && p[0] >= local.bbox[0] && p[0] <= local.bbox[2] && p[1] >= local.bbox[1] && p[1] <= local.bbox[3];
+  const tagsDe = L1 => ({ ref: L1.r, route: L1.t, name: L1.n, from: L1.f, to: L1.to, colour: L1.c });
+  const cercanas = (p, rBus, rTren) => local.paradas.map((x, i) => ({ i: i, x: x, d: km(p, [x.a, x.o]) }))
+    .filter(o => o.d <= (o.x.l.some(li => /tram|subway|light_rail|train/.test(local.lineas[li].t)) ? rTren : rBus));
+
   // Posición: GPS; si no responde, la del coche guardado
   let pos = null;
   const posicion = () => MP.getPos().then(g => (pos = [g.latitude, g.longitude])).catch(() => {
@@ -2088,6 +2106,11 @@ if ($('v-bus')) {
   const cargaParadas = async () => {
     cargando('bStops', 'Buscando paradas cerca de ti…');
     try { await posicion(); } catch (e) { cargando('bStops', 'Activa la ubicación para ver las paradas cercanas.'); return; }
+    await cargaLocal();
+    if (enZona(pos)) {
+      paradas = cercanas(pos, 500, 900).sort((a, b) => a.d - b.d).map(o => ({ la: o.x.a, lo: o.x.o, n: o.x.n || 'Parada', d: o.d, rels: o.x.l.map(li => tagsDe(local.lineas[li])) }));
+      return pintaParadas();
+    }
     const c = pos[0].toFixed(5) + ',' + pos[1].toFixed(5);
     const q = '[out:json][timeout:25];(node(around:500,' + c + ')[highway=bus_stop];node(around:500,' + c + ')[public_transport=platform][bus=yes];node(around:900,' + c + ')[railway~"^(station|halt|tram_stop)$"];node(around:900,' + c + ')[public_transport=station];)->.s;foreach.s->.x{.x out tags center;rel(bn.x)[type=route][route~"' + RUTAS + '"];out tags;}';
     let el;
@@ -2098,6 +2121,9 @@ if ($('v-bus')) {
       if (e.type === 'node') { act = { la: e.lat, lo: e.lon, n: (e.tags && (e.tags.name || e.tags.ref)) || 'Parada', rels: [] }; act.d = km(pos, [act.la, act.lo]); paradas.push(act); }
       else if (e.type === 'relation' && act) act.rels.push(e.tags || {});
     });
+    pintaParadas();
+  };
+  const pintaParadas = () => {
     // Juntar paradas con el mismo nombre muy próximas (las dos aceras)
     const junt = [];
     paradas.sort((a, b) => a.d - b.d).forEach(p => {
@@ -2125,6 +2151,15 @@ if ($('v-bus')) {
     const t = $('bLine').value.trim(); if (!t) return;
     cargando('bLineRes', 'Buscando la línea…');
     try { await posicion(); } catch (err) { cargando('bLineRes', 'Activa la ubicación para buscar líneas de tu ciudad.'); return; }
+    await cargaLocal();
+    const v0 = t.replace(/^(l[ií]nea|line)\s+/i, '').trim().toLowerCase();
+    if (enZona(pos)) {
+      const esN = /^[\w-]{1,6}$/.test(v0);
+      lineas = local.lineas.map((x, i) => ({ id: 'L' + i, li: i, tags: tagsDe(x) }))
+        .filter(o => esN ? String(o.tags.ref).toLowerCase() === v0 : (o.tags.name + ' ' + o.tags.ref).toLowerCase().indexOf(v0) >= 0)
+        .sort((a, b) => ordenRef(a.tags, b.tags));
+      return pintaLineas();
+    }
     const c = pos[0].toFixed(5) + ',' + pos[1].toFixed(5);
     const v = t.replace(/[\\"]/g, '').replace(/^(l[ií]nea|line)\s+/i, '');
     const esRef = /^[\w-]{1,6}$/.test(v);
@@ -2134,14 +2169,27 @@ if ($('v-bus')) {
     try { el = await MPOverpass(q, 25000, () => cargando('bLineRes', 'El servidor de mapas está ocupado, reintentando…')); }
     catch (err) { cargando('bLineRes', 'No se pudo consultar ahora. Inténtalo en un momento.'); return; }
     lineas = el.filter(x => x.type === 'relation').sort((a, b) => ordenRef(a.tags, b.tags));
+    pintaLineas();
+  });
+  const pintaLineas = () => {
     $('bLineRes').innerHTML = lineas.length ? lineas.slice(0, 8).map((r, i) => {
       const tg = r.tags || {}, de = tg.from && tg.to ? esc(tg.from) + ' → ' + esc(tg.to) : esc(tg.name || '');
       return '<div class="lr bstop">' + chip(tg) + '<span class="two">' + (TIPO[tg.route] || 'Línea') + ' ' + esc(tg.ref || '') + '<small>' + de + '</small></span><button type="button" class="tx-go" data-i="' + i + '">Ver recorrido</button></div>';
     }).join('') : '<p class="sub tx-note">No encontré esa línea cerca de ti. Prueba con el número tal como aparece en la parada.</p>';
-  });
+  };
+  const dibujaLocal = li => {
+    const x = local.lineas[li], tg = tagsDe(x), col = color(tg);
+    enMapa(g => {
+      x.g.forEach(seg => L.polyline(seg, { color: col, weight: 5, opacity: .85 }).addTo(g));
+      x.p.forEach((k, n) => { const st = local.paradas[k]; puntoParada(st.a, st.o, (n + 1) + '. ' + (st.n || 'Parada'), st.l.map(j => tagsDe(local.lineas[j])).filter((t2, i2, a2) => a2.findIndex(z => z.ref === t2.ref) === i2).sort(ordenRef).map(chip).join('')).addTo(g); });
+    });
+    MP.say((TIPO[tg.route] || 'Línea') + ' ' + (tg.ref || '') + (tg.from && tg.to ? ': ' + tg.from + ' → ' + tg.to : '') + '. Toca una parada para ver cómo llegar.');
+  };
   $('bLineRes').addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return;
-    const r = lineas[+b.dataset.i]; b.disabled = true; b.textContent = 'Cargando…';
+    const r = lineas[+b.dataset.i];
+    if (r.li != null) return dibujaLocal(r.li);
+    b.disabled = true; b.textContent = 'Cargando…';
     let el;
     try { el = await MPOverpass('[out:json][timeout:25];rel(' + r.id + ');out geom;', 25000); }
     catch (err) { b.disabled = false; b.textContent = 'Ver recorrido'; MP.say('No se pudo cargar el recorrido. Inténtalo en un momento.'); return; }
@@ -2176,6 +2224,28 @@ if ($('v-bus')) {
     const d = km(pos, [dest.la, dest.lo]);
     const ir = '<a class="btn go sm bgo2" href="' + transitUrl(dest.la, dest.lo) + '" target="_blank" rel="noopener">Ver ruta con horarios</a>';
     if (d < 600) { $('bDestRes').innerHTML = '<p class="sub tx-note"><b>' + esc(dest.n) + '</b> está a ' + fm(d) + ': mejor ir andando.</p>' + ir; return; }
+    await cargaLocal();
+    if (enZona(pos) && enZona([dest.la, dest.lo])) {
+      const A = cercanas(pos, 450, 800), B = cercanas([dest.la, dest.lo], 450, 800);
+      const pA = {}, pB = {};
+      A.forEach(o => { pA[o.i] = o.d; }); B.forEach(o => { pB[o.i] = o.d; });
+      const res = [];
+      local.lineas.forEach((x, li) => {
+        // En el sentido correcto: una parada cerca de ti antes que una cerca del destino
+        let iA = -1, best = null;
+        x.p.forEach((k, n) => {
+          if (pA[k] != null && (iA < 0 || pA[k] < pA[x.p[iA]])) iA = n;
+          if (iA >= 0 && n > iA && pB[k] != null && (!best || pB[k] < best.dB)) best = { sube: local.paradas[x.p[iA]], baja: local.paradas[k], dA: pA[x.p[iA]], dB: pB[k], n: n - iA };
+        });
+        if (best) res.push(Object.assign({ li: li, tags: tagsDe(x) }, best));
+      });
+      const vis = {}, ok = res.sort((a, b) => (a.dA + a.dB + a.n * 120) - (b.dA + b.dB + b.n * 120)).filter(o => { const k = o.tags.route + o.tags.ref; if (vis[k]) return false; vis[k] = 1; return true; }).slice(0, 6);
+      lineasDest = ok;
+      $('bDestRes').innerHTML = '<p class="sub bdest"><b>' + esc(dest.n) + '</b> · a ' + fm(d) + '</p>' +
+        (ok.length ? ok.map((o, i) => '<div class="lr bstop">' + chip(o.tags) + '<span class="two">Sube en ' + esc(o.sube.n || 'la parada') + ' <small>a ' + fm(o.dA) + ' de ti · ' + o.n + (o.n === 1 ? ' parada' : ' paradas') + '</small><small>Baja en ' + esc(o.baja.n || 'la parada') + ' · a ' + fm(o.dB) + ' del destino</small></span><button type="button" class="tx-go" data-d="' + i + '">Ver</button></div>').join('')
+          : '<p class="sub tx-note">No hay una línea directa registrada. Puede que haga falta un transbordo: mira la ruta con horarios.</p>') + ir;
+      return;
+    }
     cargando('bDestRes', 'Buscando líneas hacia ' + esc(dest.n) + '…');
     const c1 = pos[0].toFixed(5) + ',' + pos[1].toFixed(5), c2 = dest.la.toFixed(5) + ',' + dest.lo.toFixed(5);
     const st = c => '(node(around:450,' + c + ')[highway=bus_stop];node(around:450,' + c + ')[public_transport=platform];node(around:800,' + c + ')[railway~"^(station|tram_stop)$"];)';
@@ -2189,7 +2259,10 @@ if ($('v-bus')) {
         : '<p class="sub tx-note">No hay una línea directa registrada. Puede que haga falta un transbordo: mira la ruta con horarios.</p>') + ir;
   });
 
-  $('goBus').addEventListener('click', () => { irA('bus'); if (!paradas.length) cargaParadas(); });
+  let lineasDest = [];
+  $('bDestRes').addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) dibujaLocal(lineasDest[+b.dataset.d].li); });
+
+  $('goBus').addEventListener('click', () => { irA('bus'); cargaLocal(); if (!paradas.length) cargaParadas(); });
   $('busBack').addEventListener('click', () => irA('inicio'));
 }
 }
